@@ -1,0 +1,26 @@
+# Push to main -> tell Render to deploy the game server.
+# Render's own GitHub link did not register a webhook when the service was made by the API,
+# so this workflow does it with the Render API. Add the Render API key as the repository
+# secret RENDER_API_KEY (Settings -> Secrets and variables -> Actions).
+name: Deploy server to Render
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_ID: srv-dcnl6uuk1f9s739aljag
+        run: |
+          if [ -z "$RENDER_API_KEY" ]; then echo "RENDER_API_KEY secret is missing"; exit 1; fi
+          code=$(curl -sS -o /tmp/deploy.json -w "%{http_code}" -X POST "https://api.render.com/v1/services/$SERVICE_ID/deploys" \
+            -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" -d '{}')
+          echo "Render answered HTTP $code"
+          python3 -c "import json; d=json.load(open('/tmp/deploy.json')); print('deploy:', d.get('id'), d.get('status') or d.get('message'))"
+          test "$code" = "201" -o "$code" = "200"

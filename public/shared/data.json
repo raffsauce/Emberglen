@@ -1,0 +1,2395 @@
+{
+ "gameName": "Emberglen",
+ "version": "0.1.0",
+ "tile": 32,
+ "maxLevel": 15,
+ "look": {
+  "genders": [
+   {
+    "id": "m",
+    "name": "Boy"
+   },
+   {
+    "id": "f",
+    "name": "Girl"
+   }
+  ],
+  "hairs": [
+   {
+    "id": "short",
+    "name": "Short"
+   },
+   {
+    "id": "bob",
+    "name": "Bob"
+   },
+   {
+    "id": "long",
+    "name": "Long"
+   },
+   {
+    "id": "pony",
+    "name": "Ponytail"
+   },
+   {
+    "id": "twin",
+    "name": "Twin tails"
+   },
+   {
+    "id": "spiky",
+    "name": "Spiky"
+   }
+  ],
+  "colors": [
+   {
+    "id": "brown",
+    "name": "Chestnut",
+    "hex": "#7a4a2b"
+   },
+   {
+    "id": "black",
+    "name": "Black",
+    "hex": "#2f2b36"
+   },
+   {
+    "id": "blonde",
+    "name": "Blonde",
+    "hex": "#e2b85c"
+   },
+   {
+    "id": "red",
+    "name": "Copper",
+    "hex": "#b9583a"
+   },
+   {
+    "id": "white",
+    "name": "Silver",
+    "hex": "#dde1ea"
+   },
+   {
+    "id": "blue",
+    "name": "Midnight blue",
+    "hex": "#4156b8"
+   },
+   {
+    "id": "green",
+    "name": "Moss green",
+    "hex": "#3f7a55"
+   },
+   {
+    "id": "pink",
+    "name": "Rose pink",
+    "hex": "#e07ea3"
+   }
+  ]
+ },
+ "classes": {
+  "warrior": {
+   "id": "warrior",
+   "name": "Warrior",
+   "tagline": "Heavy armor. Strong close attacks.",
+   "desc": "Stands at the front of the fight. High health, strong melee hits and sturdy armor.",
+   "hp": 170,
+   "mp": 40,
+   "hpGain": 24,
+   "mpGain": 4,
+   "atk": 15,
+   "atkGain": 2.5,
+   "def": 8,
+   "defGain": 1.3,
+   "range": 72,
+   "attackCd": 0.9,
+   "speed": 150,
+   "crit": 0.05,
+   "skills": [
+    "cleave",
+    "iron_skin",
+    "whirlwind"
+   ],
+   "hair": "#7a4a2b",
+   "cloth": "#b5462f",
+   "accent": "#f0c15a",
+   "skin": "#f2c9a0",
+   "look": {
+    "gender": "m",
+    "hair": "short",
+    "color": "brown"
+   }
+  },
+  "mage": {
+   "id": "mage",
+   "name": "Mage",
+   "tagline": "High damage from far away. Fragile.",
+   "desc": "Casts elemental spells from a safe distance. Low health, big damage, uses lots of mana.",
+   "hp": 95,
+   "mp": 110,
+   "hpGain": 9,
+   "mpGain": 12,
+   "atk": 17,
+   "atkGain": 3.1,
+   "def": 3,
+   "defGain": 0.6,
+   "range": 240,
+   "attackCd": 0.85,
+   "speed": 140,
+   "crit": 0.06,
+   "skills": [
+    "ember_bolt",
+    "frost_ring",
+    "starfall"
+   ],
+   "hair": "#3b3f8f",
+   "cloth": "#5b4bb5",
+   "accent": "#9fe1ff",
+   "skin": "#f2c9a0",
+   "look": {
+    "gender": "f",
+    "hair": "long",
+    "color": "blue"
+   }
+  },
+  "thief": {
+   "id": "thief",
+   "name": "Thief",
+   "tagline": "Fast attacks. Dodges and finds more loot.",
+   "desc": "Strikes quickly and slips away. Has a chance to dodge hits and finds extra loot.",
+   "hp": 115,
+   "mp": 60,
+   "hpGain": 14,
+   "mpGain": 6,
+   "atk": 11,
+   "atkGain": 1.7,
+   "def": 5,
+   "defGain": 0.9,
+   "range": 78,
+   "attackCd": 0.55,
+   "speed": 175,
+   "crit": 0.12,
+   "dodge": 0.12,
+   "lootBonus": 0.35,
+   "skills": [
+    "shadow_step",
+    "fan_of_knives",
+    "venom_strike"
+   ],
+   "hair": "#2c3a33",
+   "cloth": "#2f6b57",
+   "accent": "#ffd36b",
+   "skin": "#e8b88f",
+   "look": {
+    "gender": "m",
+    "hair": "spiky",
+    "color": "green"
+   }
+  },
+  "priest": {
+   "id": "priest",
+   "name": "Priest",
+   "tagline": "Heals and protects friends. Light attacks.",
+   "desc": "Keeps the party alive with heals and shields, and burns enemies with holy light.",
+   "hp": 125,
+   "mp": 100,
+   "hpGain": 14,
+   "mpGain": 11,
+   "atk": 11,
+   "atkGain": 2.1,
+   "def": 5,
+   "defGain": 0.9,
+   "range": 190,
+   "attackCd": 0.95,
+   "speed": 145,
+   "crit": 0.05,
+   "healPower": 1.25,
+   "skills": [
+    "mend",
+    "blessing",
+    "radiance"
+   ],
+   "hair": "#d9b25a",
+   "cloth": "#f2ead6",
+   "accent": "#f0c15a",
+   "skin": "#f2c9a0",
+   "look": {
+    "gender": "f",
+    "hair": "long",
+    "color": "blonde"
+   }
+  }
+ },
+ "classOrder": [
+  "warrior",
+  "mage",
+  "thief",
+  "priest"
+ ],
+ "skills": {
+  "cleave": {
+   "id": "cleave",
+   "name": "Cleave",
+   "lvl": 1,
+   "mp": 6,
+   "cd": 4,
+   "type": "aoe_self",
+   "radius": 95,
+   "mult": 1.5,
+   "color": "#ffb14a",
+   "desc": "Sweep your weapon and hit every enemy around you."
+  },
+  "iron_skin": {
+   "id": "iron_skin",
+   "name": "Iron Skin",
+   "lvl": 5,
+   "mp": 10,
+   "cd": 15,
+   "type": "buff",
+   "buff": "def",
+   "amount": 0.6,
+   "dur": 6,
+   "healPct": 0.2,
+   "color": "#c9d4e0",
+   "desc": "Take 60% less damage for 6 seconds and heal 20% health."
+  },
+  "whirlwind": {
+   "id": "whirlwind",
+   "name": "Whirlwind",
+   "lvl": 10,
+   "mp": 15,
+   "cd": 10,
+   "type": "aoe_self",
+   "radius": 112,
+   "mult": 2.2,
+   "color": "#ff8a3d",
+   "desc": "Spin hard and deal heavy damage to all nearby enemies."
+  },
+  "ember_bolt": {
+   "id": "ember_bolt",
+   "name": "Ember Bolt",
+   "lvl": 1,
+   "mp": 8,
+   "cd": 1.5,
+   "type": "bolt",
+   "mult": 1.7,
+   "range": 290,
+   "color": "#ff7b3d",
+   "desc": "Fire a burning bolt at one enemy."
+  },
+  "frost_ring": {
+   "id": "frost_ring",
+   "name": "Frost Ring",
+   "lvl": 5,
+   "mp": 14,
+   "cd": 6,
+   "type": "aoe_target",
+   "radius": 100,
+   "mult": 1.6,
+   "range": 270,
+   "slow": 3,
+   "color": "#7fd8ff",
+   "desc": "An icy burst around an enemy that slows it for 3 seconds."
+  },
+  "starfall": {
+   "id": "starfall",
+   "name": "Starfall",
+   "lvl": 10,
+   "mp": 25,
+   "cd": 12,
+   "type": "aoe_target",
+   "radius": 130,
+   "mult": 2.8,
+   "range": 310,
+   "color": "#ffd76b",
+   "desc": "Call down a star on an enemy and all enemies near it."
+  },
+  "shadow_step": {
+   "id": "shadow_step",
+   "name": "Shadow Step",
+   "lvl": 1,
+   "mp": 6,
+   "cd": 5,
+   "type": "dash",
+   "dist": 160,
+   "mult": 1.4,
+   "color": "#9be7c4",
+   "desc": "Dash forward and cut the first enemy you pass."
+  },
+  "fan_of_knives": {
+   "id": "fan_of_knives",
+   "name": "Fan of Knives",
+   "lvl": 5,
+   "mp": 10,
+   "cd": 5,
+   "type": "aoe_self",
+   "radius": 150,
+   "mult": 1.7,
+   "color": "#ffe08a",
+   "desc": "Throw knives at every enemy close to you."
+  },
+  "venom_strike": {
+   "id": "venom_strike",
+   "name": "Venom Strike",
+   "lvl": 10,
+   "mp": 14,
+   "cd": 8,
+   "type": "strike",
+   "range": 100,
+   "mult": 1.4,
+   "poison": 9,
+   "poisonDur": 6,
+   "color": "#8be06b",
+   "desc": "A poisoned hit that keeps hurting the enemy for 6 seconds."
+  },
+  "mend": {
+   "id": "mend",
+   "name": "Mend",
+   "lvl": 1,
+   "mp": 10,
+   "cd": 3,
+   "type": "heal",
+   "pct": 0.3,
+   "flat": 18,
+   "color": "#9ff0a8",
+   "desc": "Heal yourself or the most hurt party member nearby."
+  },
+  "blessing": {
+   "id": "blessing",
+   "name": "Blessing",
+   "lvl": 5,
+   "mp": 12,
+   "cd": 8,
+   "type": "shield",
+   "pct": 0.25,
+   "flat": 30,
+   "dur": 8,
+   "color": "#ffe9a8",
+   "desc": "Shield yourself or a party member from damage for 8 seconds."
+  },
+  "radiance": {
+   "id": "radiance",
+   "name": "Radiance",
+   "lvl": 10,
+   "mp": 22,
+   "cd": 12,
+   "type": "radiance",
+   "radius": 200,
+   "mult": 1.6,
+   "healPct": 0.2,
+   "color": "#fff2b0",
+   "desc": "Heal nearby party members and burn all enemies around you."
+  }
+ },
+ "items": {
+  "small_hp": {
+   "id": "small_hp",
+   "name": "Small Health Potion",
+   "type": "consumable",
+   "heal": 60,
+   "price": 25,
+   "color": "#e85555",
+   "desc": "Restores 60 health."
+  },
+  "large_hp": {
+   "id": "large_hp",
+   "name": "Large Health Potion",
+   "type": "consumable",
+   "heal": 170,
+   "price": 70,
+   "color": "#c93838",
+   "desc": "Restores 170 health."
+  },
+  "small_mp": {
+   "id": "small_mp",
+   "name": "Small Mana Potion",
+   "type": "consumable",
+   "mana": 50,
+   "price": 30,
+   "color": "#4f8fe8",
+   "desc": "Restores 50 mana."
+  },
+  "large_mp": {
+   "id": "large_mp",
+   "name": "Large Mana Potion",
+   "type": "consumable",
+   "mana": 130,
+   "price": 80,
+   "color": "#3467c9",
+   "desc": "Restores 130 mana."
+  },
+  "moonpetal": {
+   "id": "moonpetal",
+   "name": "Moonpetal",
+   "type": "material",
+   "price": 4,
+   "color": "#d9c8ff",
+   "desc": "A soft silver flower. Hana wants these."
+  },
+  "imp_horn": {
+   "id": "imp_horn",
+   "name": "Imp Horn",
+   "type": "material",
+   "price": 8,
+   "color": "#b0703d",
+   "desc": "A small twisted horn. Torin wants these."
+  },
+  "wolf_fang": {
+   "id": "wolf_fang",
+   "name": "Wolf Fang",
+   "type": "material",
+   "price": 12,
+   "color": "#ece4d2",
+   "desc": "A sharp fang from a Moss Wolf."
+  },
+  "ember_dust": {
+   "id": "ember_dust",
+   "name": "Ember Dust",
+   "type": "material",
+   "price": 15,
+   "color": "#ff9d5c",
+   "desc": "Warm dust left by Cinder Bats."
+  },
+  "bone_shard": {
+   "id": "bone_shard",
+   "name": "Bone Shard",
+   "type": "material",
+   "price": 20,
+   "color": "#e6dcc3",
+   "desc": "A hard shard from a Bone Warden."
+  },
+  "crown_shard": {
+   "id": "crown_shard",
+   "name": "Hollow Crown Shard",
+   "type": "material",
+   "price": 100,
+   "color": "#ffd76b",
+   "desc": "A piece of the Hollow King's crown."
+  },
+  "novice_blade": {
+   "id": "novice_blade",
+   "name": "Novice Blade",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "warrior",
+   "stats": {
+    "atk": 6
+   },
+   "price": 60,
+   "color": "#cfd6e0",
+   "desc": "A plain but solid sword.",
+   "look": {
+    "kind": "sword",
+    "tier": 1
+   }
+  },
+  "apprentice_staff": {
+   "id": "apprentice_staff",
+   "name": "Apprentice Staff",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "mage",
+   "stats": {
+    "atk": 7,
+    "mp": 10
+   },
+   "price": 60,
+   "color": "#9d8cff",
+   "desc": "A staff with a faint glow.",
+   "look": {
+    "kind": "staff",
+    "tier": 1
+   }
+  },
+  "twin_daggers": {
+   "id": "twin_daggers",
+   "name": "Twin Daggers",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "thief",
+   "stats": {
+    "atk": 5,
+    "crit": 0.05
+   },
+   "price": 60,
+   "color": "#86c9ad",
+   "desc": "Two light, quick blades.",
+   "look": {
+    "kind": "daggers",
+    "tier": 1
+   }
+  },
+  "novice_crook": {
+   "id": "novice_crook",
+   "name": "Novice Crook",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "priest",
+   "stats": {
+    "atk": 6,
+    "mp": 10
+   },
+   "price": 60,
+   "color": "#f2d98a",
+   "desc": "A simple wooden crook.",
+   "look": {
+    "kind": "crook",
+    "tier": 1
+   }
+  },
+  "iron_sword": {
+   "id": "iron_sword",
+   "name": "Iron Sword",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "warrior",
+   "stats": {
+    "atk": 12,
+    "def": 2
+   },
+   "price": 300,
+   "color": "#d8dee8",
+   "desc": "A heavier sword for a steady hand.",
+   "look": {
+    "kind": "sword",
+    "tier": 3
+   }
+  },
+  "oak_staff": {
+   "id": "oak_staff",
+   "name": "Oakheart Staff",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "mage",
+   "stats": {
+    "atk": 13,
+    "mp": 20
+   },
+   "price": 300,
+   "color": "#a493ff",
+   "desc": "A staff cut from living oak.",
+   "look": {
+    "kind": "staff",
+    "tier": 3
+   }
+  },
+  "shadow_daggers": {
+   "id": "shadow_daggers",
+   "name": "Shadow Daggers",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "thief",
+   "stats": {
+    "atk": 11,
+    "crit": 0.08
+   },
+   "price": 300,
+   "color": "#74b898",
+   "desc": "Dark blades that make no sound.",
+   "look": {
+    "kind": "daggers",
+    "tier": 3
+   }
+  },
+  "dawn_crook": {
+   "id": "dawn_crook",
+   "name": "Dawn Crook",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "priest",
+   "stats": {
+    "atk": 11,
+    "mp": 25
+   },
+   "price": 300,
+   "color": "#ffe08a",
+   "desc": "Its tip holds the first light of morning.",
+   "look": {
+    "kind": "crook",
+    "tier": 3
+   }
+  },
+  "vowkeeper_blade": {
+   "id": "vowkeeper_blade",
+   "name": "Vowkeeper Blade",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "warrior",
+   "stats": {
+    "atk": 20,
+    "def": 4
+   },
+   "price": 0,
+   "color": "#ffcf70",
+   "desc": "A rare blade given for breaking the Hollow King's hold.",
+   "look": {
+    "kind": "sword",
+    "tier": 5
+   }
+  },
+  "starweaver_staff": {
+   "id": "starweaver_staff",
+   "name": "Starweaver Staff",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "mage",
+   "stats": {
+    "atk": 22,
+    "mp": 30
+   },
+   "price": 0,
+   "color": "#ffd98a",
+   "desc": "A rare staff that hums with starlight.",
+   "look": {
+    "kind": "staff",
+    "tier": 5
+   }
+  },
+  "nightpiercer": {
+   "id": "nightpiercer",
+   "name": "Nightpiercer",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "thief",
+   "stats": {
+    "atk": 19,
+    "crit": 0.1
+   },
+   "price": 0,
+   "color": "#ffcf70",
+   "desc": "A rare dagger that finds every gap in armor.",
+   "look": {
+    "kind": "daggers",
+    "tier": 5
+   }
+  },
+  "sunlit_crook": {
+   "id": "sunlit_crook",
+   "name": "Sunlit Crook",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "priest",
+   "stats": {
+    "atk": 17,
+    "mp": 35
+   },
+   "price": 0,
+   "color": "#ffd98a",
+   "desc": "A rare crook filled with warm light.",
+   "look": {
+    "kind": "crook",
+    "tier": 5
+   }
+  },
+  "traveler_tunic": {
+   "id": "traveler_tunic",
+   "name": "Traveler's Tunic",
+   "type": "gear",
+   "slot": "armor",
+   "stats": {
+    "def": 5,
+    "hp": 15
+   },
+   "price": 100,
+   "color": "#b99a6b",
+   "desc": "Light armor for long walks.",
+   "look": {
+    "kind": "leather"
+   }
+  },
+  "wolfhide_vest": {
+   "id": "wolfhide_vest",
+   "name": "Wolfhide Vest",
+   "type": "gear",
+   "slot": "armor",
+   "stats": {
+    "def": 9,
+    "hp": 30
+   },
+   "price": 260,
+   "color": "#6f8a5a",
+   "desc": "Warm and tough.",
+   "look": {
+    "kind": "fur"
+   }
+  },
+  "moss_ring": {
+   "id": "moss_ring",
+   "name": "Moss Ring",
+   "type": "gear",
+   "slot": "ring",
+   "stats": {
+    "atk": 2,
+    "crit": 0.03
+   },
+   "price": 180,
+   "color": "#8fd07a",
+   "desc": "A green ring that sharpens your aim."
+  },
+  "ember_ring": {
+   "id": "ember_ring",
+   "name": "Ember Ring",
+   "type": "gear",
+   "slot": "ring",
+   "stats": {
+    "atk": 4,
+    "mp": 15
+   },
+   "price": 320,
+   "color": "#ff9d5c",
+   "desc": "A warm ring that feeds your power."
+  },
+  "greater_hp": {
+   "id": "greater_hp",
+   "name": "Greater Health Potion",
+   "type": "consumable",
+   "heal": 380,
+   "price": 140,
+   "color": "#a82f2f",
+   "desc": "Restores 380 health."
+  },
+  "greater_mp": {
+   "id": "greater_mp",
+   "name": "Greater Mana Potion",
+   "type": "consumable",
+   "mana": 280,
+   "price": 150,
+   "color": "#2c55a8",
+   "desc": "Restores 280 mana."
+  },
+  "hearth_tonic": {
+   "id": "hearth_tonic",
+   "name": "Hearth Tonic",
+   "type": "consumable",
+   "heal": 140,
+   "mana": 110,
+   "price": 110,
+   "color": "#e08b4f",
+   "desc": "Restores 140 health and 110 mana."
+  },
+  "tempered_blade": {
+   "id": "tempered_blade",
+   "name": "Tempered Blade",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "warrior",
+   "stats": {
+    "atk": 9,
+    "def": 1
+   },
+   "price": 170,
+   "color": "#dfe6ee",
+   "desc": "A well-balanced sword, sharper than it looks.",
+   "look": {
+    "kind": "sword",
+    "tier": 2
+   }
+  },
+  "ashwood_staff": {
+   "id": "ashwood_staff",
+   "name": "Ashwood Staff",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "mage",
+   "stats": {
+    "atk": 9,
+    "mp": 15
+   },
+   "price": 170,
+   "color": "#b3a6ff",
+   "desc": "An ashwood staff with a clear focus crystal.",
+   "look": {
+    "kind": "staff",
+    "tier": 2
+   }
+  },
+  "honed_daggers": {
+   "id": "honed_daggers",
+   "name": "Honed Daggers",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "thief",
+   "stats": {
+    "atk": 8,
+    "crit": 0.06
+   },
+   "price": 170,
+   "color": "#93d6b8",
+   "desc": "Sharpened daggers that bite deep.",
+   "look": {
+    "kind": "daggers",
+    "tier": 2
+   }
+  },
+  "willow_crook": {
+   "id": "willow_crook",
+   "name": "Willow Crook",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "priest",
+   "stats": {
+    "atk": 8,
+    "mp": 16
+   },
+   "price": 170,
+   "color": "#f6e2a0",
+   "desc": "A light crook that carries prayers well.",
+   "look": {
+    "kind": "crook",
+    "tier": 2
+   }
+  },
+  "embersteel_greatsword": {
+   "id": "embersteel_greatsword",
+   "name": "Embersteel Greatsword",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "warrior",
+   "stats": {
+    "atk": 16,
+    "def": 4
+   },
+   "price": 520,
+   "color": "#ffb066",
+   "desc": "Forged with ember dust. Heavy and sure.",
+   "look": {
+    "kind": "sword",
+    "tier": 4
+   }
+  },
+  "emberheart_staff": {
+   "id": "emberheart_staff",
+   "name": "Emberheart Staff",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "mage",
+   "stats": {
+    "atk": 17,
+    "mp": 26
+   },
+   "price": 520,
+   "color": "#ffbe8a",
+   "desc": "Its heart glows like a coal.",
+   "look": {
+    "kind": "staff",
+    "tier": 4
+   }
+  },
+  "emberfang_daggers": {
+   "id": "emberfang_daggers",
+   "name": "Emberfang Daggers",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "thief",
+   "stats": {
+    "atk": 14,
+    "crit": 0.09
+   },
+   "price": 520,
+   "color": "#ffae7a",
+   "desc": "Twin daggers with a hot, thin edge.",
+   "look": {
+    "kind": "daggers",
+    "tier": 4
+   }
+  },
+  "emberlight_crook": {
+   "id": "emberlight_crook",
+   "name": "Emberlight Crook",
+   "type": "gear",
+   "slot": "weapon",
+   "cls": "priest",
+   "stats": {
+    "atk": 14,
+    "mp": 32
+   },
+   "price": 520,
+   "color": "#ffd27a",
+   "desc": "It shines with warm, steady light.",
+   "look": {
+    "kind": "crook",
+    "tier": 4
+   }
+  },
+  "padded_jerkin": {
+   "id": "padded_jerkin",
+   "name": "Padded Jerkin",
+   "type": "gear",
+   "slot": "armor",
+   "stats": {
+    "def": 7,
+    "hp": 22
+   },
+   "price": 170,
+   "color": "#a98d62",
+   "desc": "Quilted cloth in a sturdy leather shell.",
+   "look": {
+    "kind": "padded"
+   }
+  },
+  "embersteel_plate": {
+   "id": "embersteel_plate",
+   "name": "Embersteel Plate",
+   "type": "gear",
+   "slot": "armor",
+   "cls": "warrior",
+   "stats": {
+    "def": 13,
+    "hp": 50
+   },
+   "price": 480,
+   "color": "#c8ccd6",
+   "desc": "Plate armor with ember-forged rivets.",
+   "look": {
+    "kind": "plate"
+   }
+  },
+  "starmoth_robe": {
+   "id": "starmoth_robe",
+   "name": "Starmoth Robe",
+   "type": "gear",
+   "slot": "armor",
+   "cls": "mage",
+   "stats": {
+    "def": 9,
+    "hp": 30,
+    "mp": 30
+   },
+   "price": 450,
+   "color": "#8f9cff",
+   "desc": "Woven from cool starmoth silk.",
+   "look": {
+    "kind": "robe"
+   }
+  },
+  "nightweave_jerkin": {
+   "id": "nightweave_jerkin",
+   "name": "Nightweave Jerkin",
+   "type": "gear",
+   "slot": "armor",
+   "cls": "thief",
+   "stats": {
+    "def": 10,
+    "hp": 40,
+    "crit": 0.03
+   },
+   "price": 450,
+   "color": "#5fa085",
+   "desc": "Dark webbing that moves without a sound.",
+   "look": {
+    "kind": "jerkin"
+   }
+  },
+  "dawncloth_vestment": {
+   "id": "dawncloth_vestment",
+   "name": "Dawncloth Vestment",
+   "type": "gear",
+   "slot": "armor",
+   "cls": "priest",
+   "stats": {
+    "def": 9,
+    "hp": 40,
+    "mp": 30
+   },
+   "price": 450,
+   "color": "#ffe9b0",
+   "desc": "Soft robes that hold the morning light.",
+   "look": {
+    "kind": "robe"
+   }
+  },
+  "hearth_band": {
+   "id": "hearth_band",
+   "name": "Hearth Band",
+   "type": "gear",
+   "slot": "ring",
+   "stats": {
+    "hp": 35,
+    "mp": 20
+   },
+   "price": 240,
+   "color": "#e8a46b",
+   "desc": "A warm copper band that keeps you steady."
+  },
+  "hollow_signet": {
+   "id": "hollow_signet",
+   "name": "Hollow Signet",
+   "type": "gear",
+   "slot": "ring",
+   "stats": {
+    "atk": 6,
+    "crit": 0.04
+   },
+   "price": 520,
+   "color": "#d9b25c",
+   "desc": "A heavy ring for those who finish what they start."
+  }
+ },
+ "monsters": {
+  "slime": {
+   "id": "slime",
+   "name": "Dewdrop Slime",
+   "lvl": 1,
+   "hp": 45,
+   "atk": 6,
+   "def": 0,
+   "xp": 14,
+   "gold": [
+    2,
+    6
+   ],
+   "speed": 55,
+   "aggro": 170,
+   "range": 34,
+   "cd": 1.6,
+   "respawn": 12,
+   "drops": [
+    {
+     "item": "moonpetal",
+     "chance": 0.7
+    },
+    {
+     "item": "small_hp",
+     "chance": 0.14
+    }
+   ],
+   "color": "#7fd6c2",
+   "size": 18
+  },
+  "imp": {
+   "id": "imp",
+   "name": "Bramble Imp",
+   "lvl": 3,
+   "hp": 85,
+   "atk": 11,
+   "def": 2,
+   "xp": 30,
+   "gold": [
+    6,
+    12
+   ],
+   "speed": 95,
+   "aggro": 220,
+   "range": 38,
+   "cd": 1.4,
+   "respawn": 16,
+   "drops": [
+    {
+     "item": "imp_horn",
+     "chance": 0.65
+    },
+    {
+     "item": "small_hp",
+     "chance": 0.2
+    }
+   ],
+   "color": "#c47a4a",
+   "size": 20
+  },
+  "wolf": {
+   "id": "wolf",
+   "name": "Moss Wolf",
+   "lvl": 5,
+   "hp": 140,
+   "atk": 17,
+   "def": 4,
+   "xp": 55,
+   "gold": [
+    10,
+    20
+   ],
+   "speed": 135,
+   "aggro": 260,
+   "range": 42,
+   "cd": 1.3,
+   "respawn": 20,
+   "drops": [
+    {
+     "item": "wolf_fang",
+     "chance": 0.4
+    },
+    {
+     "item": "small_mp",
+     "chance": 0.15
+    }
+   ],
+   "color": "#6f8f5f",
+   "size": 22
+  },
+  "bat": {
+   "id": "bat",
+   "name": "Cinder Bat",
+   "lvl": 7,
+   "hp": 150,
+   "atk": 22,
+   "def": 5,
+   "xp": 80,
+   "gold": [
+    15,
+    28
+   ],
+   "speed": 140,
+   "aggro": 280,
+   "range": 40,
+   "cd": 1.2,
+   "respawn": 18,
+   "drops": [
+    {
+     "item": "ember_dust",
+     "chance": 0.45
+    },
+    {
+     "item": "small_hp",
+     "chance": 0.25
+    }
+   ],
+   "color": "#ff8d5c",
+   "size": 20
+  },
+  "warden": {
+   "id": "warden",
+   "name": "Bone Warden",
+   "lvl": 8,
+   "hp": 230,
+   "atk": 28,
+   "def": 8,
+   "xp": 120,
+   "gold": [
+    22,
+    40
+   ],
+   "speed": 80,
+   "aggro": 240,
+   "range": 48,
+   "cd": 1.8,
+   "respawn": 25,
+   "drops": [
+    {
+     "item": "bone_shard",
+     "chance": 0.5
+    },
+    {
+     "item": "small_mp",
+     "chance": 0.25
+    }
+   ],
+   "color": "#e3d9c0",
+   "size": 24
+  },
+  "hollow_king": {
+   "id": "hollow_king",
+   "name": "The Hollow King",
+   "lvl": 10,
+   "hp": 2400,
+   "atk": 40,
+   "def": 12,
+   "xp": 500,
+   "gold": [
+    150,
+    250
+   ],
+   "speed": 85,
+   "aggro": 320,
+   "range": 62,
+   "cd": 1.8,
+   "respawn": 60,
+   "boss": true,
+   "drops": [
+    {
+     "item": "crown_shard",
+     "chance": 1
+    },
+    {
+     "item": "large_hp",
+     "chance": 1
+    }
+   ],
+   "color": "#8a6fc9",
+   "size": 34
+  }
+ },
+ "npcs": {
+  "elder": {
+   "id": "elder",
+   "name": "Elder Maribel",
+   "title": "Keeper of Emberglen",
+   "map": "town",
+   "x": 640,
+   "y": 415,
+   "color": "#7f5ac9",
+   "hair": "#d8d4e8",
+   "lines": [
+    "Welcome to Emberglen, traveler. The old seal on the Hollow Deep grows weak.",
+    "If you are willing to help, speak with Bram at the east gate. He has a letter for you."
+   ],
+   "quests": [
+    "q_letter",
+    "q_dungeon",
+    "q_boss"
+   ],
+   "look": {
+    "gender": "f",
+    "hair": "long",
+    "color": "white"
+   }
+  },
+  "bram": {
+   "id": "bram",
+   "name": "Bram the Gatekeeper",
+   "title": "East Gate Watcher",
+   "map": "town",
+   "x": 1150,
+   "y": 490,
+   "color": "#4a6fa5",
+   "hair": "#5a3b22",
+   "lines": [
+    "The wilds beyond this gate are not safe today.",
+    "Slimes have crept up to the path. Clear them out so travelers can pass."
+   ],
+   "quests": [
+    "q_slimes",
+    "q_wolves"
+   ],
+   "look": {
+    "gender": "m",
+    "hair": "short",
+    "color": "brown"
+   }
+  },
+  "hana": {
+   "id": "hana",
+   "name": "Hana the Herbalist",
+   "title": "Potions and herbs",
+   "map": "town",
+   "x": 315,
+   "y": 445,
+   "color": "#4f9a6a",
+   "hair": "#6b4a2b",
+   "lines": [
+    "Fresh potions, brewed this morning! Small ones for the road, greater ones for the deep.",
+    "I could also use some Moonpetals. The slimes in the wilds carry them."
+   ],
+   "quests": [
+    "q_herbs"
+   ],
+   "shop": [
+    "small_hp",
+    "small_mp",
+    "large_hp",
+    "large_mp",
+    "greater_hp",
+    "greater_mp",
+    "hearth_tonic"
+   ],
+   "look": {
+    "gender": "f",
+    "hair": "bob",
+    "color": "brown"
+   }
+  },
+  "torin": {
+   "id": "torin",
+   "name": "Torin the Blacksmith",
+   "title": "Weapons and armor",
+   "map": "town",
+   "x": 955,
+   "y": 445,
+   "color": "#8a4a3a",
+   "hair": "#2c2c34",
+   "lines": [
+    "Good steel keeps you alive out there. I stock gear for every class, from first blade to ember-forged.",
+    "Bring me three Imp Horns and I will forge something special for you."
+   ],
+   "quests": [
+    "q_smith"
+   ],
+   "shop": [
+    "novice_blade",
+    "tempered_blade",
+    "iron_sword",
+    "embersteel_greatsword",
+    "apprentice_staff",
+    "ashwood_staff",
+    "oak_staff",
+    "emberheart_staff",
+    "twin_daggers",
+    "honed_daggers",
+    "shadow_daggers",
+    "emberfang_daggers",
+    "novice_crook",
+    "willow_crook",
+    "dawn_crook",
+    "emberlight_crook",
+    "traveler_tunic",
+    "padded_jerkin",
+    "wolfhide_vest",
+    "embersteel_plate",
+    "starmoth_robe",
+    "nightweave_jerkin",
+    "dawncloth_vestment",
+    "ember_ring",
+    "hearth_band",
+    "hollow_signet"
+   ],
+   "look": {
+    "gender": "m",
+    "hair": "short",
+    "color": "black"
+   }
+  },
+  "mira": {
+   "id": "mira",
+   "name": "Mira the Storage Keeper",
+   "title": "Storage",
+   "map": "town",
+   "x": 945,
+   "y": 775,
+   "color": "#b08a3a",
+   "hair": "#8a5a2b",
+   "lines": [
+    "Leave your spare things with me. They will keep safe.",
+    "Open your bag while standing here to store or take items."
+   ],
+   "quests": [],
+   "storage": true,
+   "look": {
+    "gender": "f",
+    "hair": "pony",
+    "color": "red"
+   }
+  },
+  "pip": {
+   "id": "pip",
+   "name": "Pip the Bard",
+   "title": "Town tips",
+   "map": "town",
+   "x": 735,
+   "y": 610,
+   "color": "#d07a9a",
+   "hair": "#e8c95a",
+   "lines": [
+    "New here? Drag the stick to walk, or use WASD. Tap the red button to attack.",
+    "Skills unlock at level 1, 5 and 10. Drink a potion from your bag if you get hurt.",
+    "Press the party button to team up. A party shares experience and talks in party chat.",
+    "Out of potions? Rest at the inn in the north-west of town. Tobias heals you for a few gold."
+   ],
+   "quests": [],
+   "look": {
+    "gender": "f",
+    "hair": "twin",
+    "color": "blonde"
+   }
+  },
+  "tobias": {
+   "id": "tobias",
+   "name": "Tobias the Innkeeper",
+   "title": "The Hearth and Horn Inn",
+   "map": "town",
+   "x": 185,
+   "y": 292,
+   "color": "#8a5a9a",
+   "hair": "#3b2b20",
+   "lines": [
+    "Welcome to the Hearth and Horn! A warm bed and a hot meal will set you right.",
+    "If you are low on health or mana and out of potions, rest here for a few gold."
+   ],
+   "quests": [],
+   "inn": true,
+   "look": {
+    "gender": "m",
+    "hair": "short",
+    "color": "brown"
+   }
+  }
+ },
+ "npcOrder": [
+  "elder",
+  "bram",
+  "hana",
+  "torin",
+  "mira",
+  "pip",
+  "tobias"
+ ],
+ "quests": {
+  "q_letter": {
+   "id": "q_letter",
+   "name": "A Strange Letter",
+   "giver": "elder",
+   "minLvl": 1,
+   "summary": "Elder Maribel wants you to speak with Bram at the east gate.",
+   "steps": [
+    {
+     "type": "talk",
+     "npc": "bram",
+     "text": "Speak with Bram at the east gate"
+    }
+   ],
+   "rewards": {
+    "xp": 70,
+    "gold": 30
+   }
+  },
+  "q_slimes": {
+   "id": "q_slimes",
+   "name": "Clearing the Path",
+   "giver": "bram",
+   "requires": "q_letter",
+   "minLvl": 2,
+   "summary": "Bram asks you to defeat 6 Dewdrop Slimes in the wilds east of town.",
+   "steps": [
+    {
+     "type": "kill",
+     "monster": "slime",
+     "count": 6,
+     "text": "Defeat Dewdrop Slimes (Wilds)"
+    }
+   ],
+   "rewards": {
+    "xp": 700,
+    "gold": 60,
+    "items": [
+     [
+      "small_hp",
+      3
+     ]
+    ]
+   }
+  },
+  "q_herbs": {
+   "id": "q_herbs",
+   "name": "Petals for Hana",
+   "giver": "hana",
+   "minLvl": 1,
+   "summary": "Hana needs 4 Moonpetals. Dewdrop Slimes in the wilds carry them.",
+   "steps": [
+    {
+     "type": "collect",
+     "item": "moonpetal",
+     "count": 4,
+     "text": "Bring Moonpetals"
+    }
+   ],
+   "rewards": {
+    "xp": 450,
+    "gold": 40
+   }
+  },
+  "q_smith": {
+   "id": "q_smith",
+   "name": "The Smith's Order",
+   "giver": "torin",
+   "minLvl": 3,
+   "summary": "Torin wants 3 Imp Horns from the Bramble Imps in the wilds.",
+   "steps": [
+    {
+     "type": "collect",
+     "item": "imp_horn",
+     "count": 3,
+     "text": "Bring Imp Horns"
+    }
+   ],
+   "rewards": {
+    "xp": 2000,
+    "gold": 120,
+    "classWeapon": "basic"
+   }
+  },
+  "q_wolves": {
+   "id": "q_wolves",
+   "name": "Hunt of the Pack",
+   "giver": "bram",
+   "requires": "q_slimes",
+   "minLvl": 5,
+   "summary": "The Moss Wolves near the dungeon path are attacking farmers. Defeat 5 of them.",
+   "steps": [
+    {
+     "type": "kill",
+     "monster": "wolf",
+     "count": 5,
+     "text": "Defeat Moss Wolves (Wilds)"
+    }
+   ],
+   "rewards": {
+    "xp": 4800,
+    "gold": 250,
+    "items": [
+     [
+      "moss_ring",
+      1
+     ]
+    ]
+   }
+  },
+  "q_dungeon": {
+   "id": "q_dungeon",
+   "name": "Into the Dark",
+   "giver": "elder",
+   "requires": "q_letter",
+   "minLvl": 6,
+   "summary": "Find the entrance to the Hollow Deep in the far north-east of the wilds.",
+   "steps": [
+    {
+     "type": "visit",
+     "map": "dungeon",
+     "text": "Enter the Hollow Deep"
+    }
+   ],
+   "rewards": {
+    "xp": 1500,
+    "gold": 150,
+    "items": [
+     [
+      "large_hp",
+      2
+     ]
+    ]
+   }
+  },
+  "q_boss": {
+   "id": "q_boss",
+   "name": "The Hollow King",
+   "giver": "elder",
+   "requires": "q_dungeon",
+   "minLvl": 6,
+   "summary": "The Hollow King waits at the heart of the Hollow Deep. Defeat him.",
+   "steps": [
+    {
+     "type": "kill",
+     "monster": "hollow_king",
+     "count": 1,
+     "text": "Defeat the Hollow King"
+    }
+   ],
+   "rewards": {
+    "xp": 9400,
+    "gold": 700,
+    "classWeapon": "rare"
+   }
+  }
+ },
+ "questOrder": [
+  "q_letter",
+  "q_herbs",
+  "q_slimes",
+  "q_smith",
+  "q_wolves",
+  "q_dungeon",
+  "q_boss"
+ ],
+ "maps": {
+  "town": {
+   "id": "town",
+   "name": "Emberglen Town",
+   "theme": "town",
+   "safe": true,
+   "w": 1280,
+   "h": 960,
+   "spawn": {
+    "x": 640,
+    "y": 700
+   },
+   "buildings": [
+    {
+     "x": 520,
+     "y": 250,
+     "w": 240,
+     "h": 136,
+     "roof": "#b5462f",
+     "wall": "#f0dfc0",
+     "label": "Hall"
+    },
+    {
+     "x": 232,
+     "y": 305,
+     "w": 160,
+     "h": 100,
+     "roof": "#4f9a6a",
+     "wall": "#f3e6cc",
+     "label": "Herbs"
+    },
+    {
+     "x": 872,
+     "y": 305,
+     "w": 160,
+     "h": 100,
+     "roof": "#7a5a4a",
+     "wall": "#e8d7b8",
+     "label": "Forge"
+    },
+    {
+     "x": 870,
+     "y": 660,
+     "w": 150,
+     "h": 96,
+     "roof": "#b08a3a",
+     "wall": "#f0e2c6",
+     "label": "Storage"
+    },
+    {
+     "x": 90,
+     "y": 170,
+     "w": 190,
+     "h": 100,
+     "roof": "#8a4a6a",
+     "wall": "#f0e2c6",
+     "label": "Inn"
+    }
+   ],
+   "water": [
+    {
+     "x": 130,
+     "y": 650,
+     "w": 190,
+     "h": 140
+    }
+   ],
+   "paths": [
+    {
+     "x": 620,
+     "y": 386,
+     "w": 40,
+     "h": 190
+    },
+    {
+     "x": 420,
+     "y": 500,
+     "w": 420,
+     "h": 48
+    },
+    {
+     "x": 300,
+     "y": 405,
+     "w": 30,
+     "h": 120
+    },
+    {
+     "x": 620,
+     "y": 500,
+     "w": 570,
+     "h": 44
+    },
+    {
+     "x": 940,
+     "y": 405,
+     "w": 30,
+     "h": 100
+    },
+    {
+     "x": 580,
+     "y": 610,
+     "w": 110,
+     "h": 170
+    },
+    {
+     "x": 640,
+     "y": 756,
+     "w": 360,
+     "h": 34
+    }
+   ],
+   "trees": [
+    [
+     90,
+     150
+    ],
+    [
+     200,
+     120
+    ],
+    [
+     330,
+     130
+    ],
+    [
+     440,
+     110
+    ],
+    [
+     860,
+     110
+    ],
+    [
+     980,
+     130
+    ],
+    [
+     1100,
+     150
+    ],
+    [
+     1200,
+     200
+    ],
+    [
+     70,
+     330
+    ],
+    [
+     120,
+     470
+    ],
+    [
+     70,
+     600
+    ],
+    [
+     110,
+     840
+    ],
+    [
+     240,
+     870
+    ],
+    [
+     420,
+     850
+    ],
+    [
+     860,
+     880
+    ],
+    [
+     1020,
+     870
+    ],
+    [
+     1190,
+     860
+    ],
+    [
+     470,
+     220
+    ],
+    [
+     820,
+     220
+    ],
+    [
+     360,
+     620
+    ],
+    [
+     1090,
+     620
+    ],
+    [
+     1190,
+     380
+    ],
+    [
+     450,
+     740
+    ]
+   ],
+   "solids": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 28
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "w": 28,
+     "h": 960
+    },
+    {
+     "x": 0,
+     "y": 932,
+     "w": 1280,
+     "h": 28
+    },
+    {
+     "x": 1252,
+     "y": 0,
+     "w": 28,
+     "h": 450
+    },
+    {
+     "x": 1252,
+     "y": 530,
+     "w": 28,
+     "h": 430
+    }
+   ],
+   "portals": [
+    {
+     "x": 1240,
+     "y": 452,
+     "w": 40,
+     "h": 76,
+     "to": "wilds",
+     "tx": 70,
+     "ty": 640,
+     "label": "To the Wilds"
+    }
+   ],
+   "monsterSpawns": [],
+   "decor": [
+    {
+     "type": "fountain",
+     "x": 640,
+     "y": 560,
+     "r": 118
+    }
+   ]
+  },
+  "wilds": {
+   "id": "wilds",
+   "name": "Glowmoss Wilds",
+   "theme": "wilds",
+   "safe": false,
+   "w": 1600,
+   "h": 1280,
+   "spawn": {
+    "x": 90,
+    "y": 640
+   },
+   "buildings": [],
+   "water": [
+    {
+     "x": 1060,
+     "y": 930,
+     "w": 190,
+     "h": 130
+    },
+    {
+     "x": 120,
+     "y": 1080,
+     "w": 170,
+     "h": 110
+    }
+   ],
+   "paths": [
+    {
+     "x": 60,
+     "y": 606,
+     "w": 420,
+     "h": 68
+    },
+    {
+     "x": 430,
+     "y": 560,
+     "w": 70,
+     "h": 150
+    },
+    {
+     "x": 490,
+     "y": 560,
+     "w": 380,
+     "h": 66
+    },
+    {
+     "x": 830,
+     "y": 380,
+     "w": 66,
+     "h": 250
+    },
+    {
+     "x": 860,
+     "y": 380,
+     "w": 560,
+     "h": 60
+    }
+   ],
+   "trees": [
+    [
+     90,
+     130
+    ],
+    [
+     230,
+     100
+    ],
+    [
+     370,
+     160
+    ],
+    [
+     520,
+     110
+    ],
+    [
+     680,
+     150
+    ],
+    [
+     840,
+     100
+    ],
+    [
+     1000,
+     140
+    ],
+    [
+     1150,
+     90
+    ],
+    [
+     1300,
+     130
+    ],
+    [
+     1460,
+     60
+    ],
+    [
+     130,
+     300
+    ],
+    [
+     300,
+     340
+    ],
+    [
+     460,
+     300
+    ],
+    [
+     640,
+     330
+    ],
+    [
+     820,
+     250
+    ],
+    [
+     1540,
+     300
+    ],
+    [
+     1520,
+     480
+    ],
+    [
+     1540,
+     700
+    ],
+    [
+     110,
+     480
+    ],
+    [
+     240,
+     460
+    ],
+    [
+     380,
+     430
+    ],
+    [
+     600,
+     460
+    ],
+    [
+     760,
+     480
+    ],
+    [
+     1000,
+     520
+    ],
+    [
+     1100,
+     460
+    ],
+    [
+     150,
+     860
+    ],
+    [
+     330,
+     840
+    ],
+    [
+     480,
+     880
+    ],
+    [
+     640,
+     840
+    ],
+    [
+     800,
+     900
+    ],
+    [
+     980,
+     780
+    ],
+    [
+     1150,
+     840
+    ],
+    [
+     1320,
+     900
+    ],
+    [
+     1480,
+     880
+    ],
+    [
+     1540,
+     1080
+    ],
+    [
+     120,
+     1010
+    ],
+    [
+     380,
+     1040
+    ],
+    [
+     560,
+     1000
+    ],
+    [
+     620,
+     1180
+    ],
+    [
+     780,
+     1120
+    ],
+    [
+     900,
+     1200
+    ],
+    [
+     1400,
+     1140
+    ],
+    [
+     1480,
+     1210
+    ],
+    [
+     1000,
+     680
+    ],
+    [
+     1120,
+     680
+    ]
+   ],
+   "solids": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 1600,
+     "h": 24
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "w": 24,
+     "h": 510
+    },
+    {
+     "x": 0,
+     "y": 760,
+     "w": 24,
+     "h": 520
+    },
+    {
+     "x": 0,
+     "y": 1256,
+     "w": 1600,
+     "h": 24
+    },
+    {
+     "x": 1576,
+     "y": 0,
+     "w": 24,
+     "h": 1280
+    },
+    {
+     "x": 700,
+     "y": 280,
+     "w": 90,
+     "h": 68
+    },
+    {
+     "x": 1130,
+     "y": 1040,
+     "w": 110,
+     "h": 66
+    },
+    {
+     "x": 560,
+     "y": 760,
+     "w": 80,
+     "h": 60
+    }
+   ],
+   "portals": [
+    {
+     "x": 24,
+     "y": 596,
+     "w": 34,
+     "h": 66,
+     "to": "town",
+     "tx": 1200,
+     "ty": 490,
+     "label": "To Town"
+    },
+    {
+     "x": 1462,
+     "y": 30,
+     "w": 96,
+     "h": 66,
+     "to": "dungeon",
+     "tx": 150,
+     "ty": 800,
+     "label": "Hollow Deep"
+    }
+   ],
+   "monsterSpawns": [
+    {
+     "type": "slime",
+     "x": 250,
+     "y": 560,
+     "radius": 90,
+     "count": 3
+    },
+    {
+     "type": "slime",
+     "x": 330,
+     "y": 700,
+     "radius": 80,
+     "count": 2
+    },
+    {
+     "type": "slime",
+     "x": 520,
+     "y": 640,
+     "radius": 90,
+     "count": 2
+    },
+    {
+     "type": "imp",
+     "x": 780,
+     "y": 520,
+     "radius": 100,
+     "count": 2
+    },
+    {
+     "type": "imp",
+     "x": 930,
+     "y": 660,
+     "radius": 100,
+     "count": 2
+    },
+    {
+     "type": "imp",
+     "x": 820,
+     "y": 760,
+     "radius": 80,
+     "count": 2
+    },
+    {
+     "type": "wolf",
+     "x": 1250,
+     "y": 420,
+     "radius": 100,
+     "count": 2
+    },
+    {
+     "type": "wolf",
+     "x": 1350,
+     "y": 640,
+     "radius": 110,
+     "count": 2
+    },
+    {
+     "type": "wolf",
+     "x": 1260,
+     "y": 820,
+     "radius": 90,
+     "count": 1
+    }
+   ]
+  },
+  "dungeon": {
+   "id": "dungeon",
+   "name": "The Hollow Deep",
+   "theme": "dungeon",
+   "safe": false,
+   "w": 1152,
+   "h": 896,
+   "spawn": {
+    "x": 150,
+    "y": 800
+   },
+   "buildings": [],
+   "water": [],
+   "paths": [],
+   "trees": [],
+   "solids": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 1152,
+     "h": 28
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "w": 28,
+     "h": 896
+    },
+    {
+     "x": 0,
+     "y": 868,
+     "w": 1152,
+     "h": 28
+    },
+    {
+     "x": 1124,
+     "y": 0,
+     "w": 28,
+     "h": 896
+    },
+    {
+     "x": 300,
+     "y": 180,
+     "w": 46,
+     "h": 46
+    },
+    {
+     "x": 300,
+     "y": 450,
+     "w": 46,
+     "h": 46
+    },
+    {
+     "x": 300,
+     "y": 690,
+     "w": 46,
+     "h": 46
+    },
+    {
+     "x": 500,
+     "y": 180,
+     "w": 46,
+     "h": 46
+    },
+    {
+     "x": 500,
+     "y": 450,
+     "w": 46,
+     "h": 46
+    },
+    {
+     "x": 500,
+     "y": 690,
+     "w": 46,
+     "h": 46
+    },
+    {
+     "x": 690,
+     "y": 180,
+     "w": 46,
+     "h": 46
+    },
+    {
+     "x": 690,
+     "y": 690,
+     "w": 46,
+     "h": 46
+    },
+    {
+     "x": 820,
+     "y": 28,
+     "w": 40,
+     "h": 300
+    },
+    {
+     "x": 820,
+     "y": 520,
+     "w": 40,
+     "h": 348
+    }
+   ],
+   "portals": [
+    {
+     "x": 28,
+     "y": 790,
+     "w": 50,
+     "h": 70,
+     "to": "wilds",
+     "tx": 1500,
+     "ty": 170,
+     "label": "Exit to Wilds"
+    }
+   ],
+   "monsterSpawns": [
+    {
+     "type": "bat",
+     "x": 240,
+     "y": 420,
+     "radius": 90,
+     "count": 2
+    },
+    {
+     "type": "bat",
+     "x": 400,
+     "y": 300,
+     "radius": 100,
+     "count": 2
+    },
+    {
+     "type": "bat",
+     "x": 600,
+     "y": 560,
+     "radius": 100,
+     "count": 2
+    },
+    {
+     "type": "bat",
+     "x": 610,
+     "y": 300,
+     "radius": 80,
+     "count": 2
+    },
+    {
+     "type": "warden",
+     "x": 700,
+     "y": 420,
+     "radius": 70,
+     "count": 1
+    },
+    {
+     "type": "warden",
+     "x": 380,
+     "y": 620,
+     "radius": 70,
+     "count": 1
+    },
+    {
+     "type": "warden",
+     "x": 250,
+     "y": 250,
+     "radius": 70,
+     "count": 1
+    },
+    {
+     "type": "hollow_king",
+     "x": 960,
+     "y": 420,
+     "radius": 40,
+     "count": 1
+    }
+   ],
+   "decor": [
+    {
+     "type": "sigil",
+     "x": 960,
+     "y": 420,
+     "r": 150
+    }
+   ]
+  }
+ },
+ "appVersion": "0.1.0"
+}
