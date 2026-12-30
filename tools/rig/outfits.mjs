@@ -1,5 +1,6 @@
-// Colours, outfits and per-frame pose tables for the painted hero rig.
-// Frame: 64x128 art px, feet at row 127, body centre x = 32.
+// Colours, outfits and per-frame pose tables for the hero rig.
+// Design space: 64x128 units (2 units = 1 pixel of the 32x64 frames), feet at row 127,
+// body centre x = 32. Face and hair pixels are placed in tools/rig/hero.mjs.
 // Frames per view: 0 idle, 1-4 walk (contact, passing, contact, passing),
 // 5-8 attack (windup, swing, strike, recover), 9 cast.
 // The hero is right handed: facing the camera the weapon hand is on screen left,
@@ -9,14 +10,11 @@ export const FRAMES = ['idle', 'walk0', 'walk1', 'walk2', 'walk3', 'atk0', 'atk1
 export const NFRAMES = FRAMES.length;
 
 export const SKIN = { light: [253, 224, 196], base: [240, 196, 160], dark: [198, 140, 110], deep: [152, 96, 80] };
-export const SKIN_INK = [112, 66, 58];
 export const EYE_COL = { warrior: [178, 106, 44], mage: [80, 110, 198], thief: [62, 138, 86], priest: [72, 138, 166], armor: [120, 104, 88] };
 export const EYE_DARK = [42, 26, 36];
 export const WHITE = [252, 250, 246];
 export const MOUTH = [186, 96, 88];
 export const BLUSH = [240, 150, 130];
-// Hair sheets are drawn in grey values and tinted with the hair colour in game.
-export const HAIR = { hi: [255, 255, 255], light: [236, 236, 236], base: [204, 204, 204], dark: [146, 146, 146], deep: [110, 110, 110], ink: [26, 20, 30] };
 
 const T = (light, base, dark) => ({ light, base, dark });
 

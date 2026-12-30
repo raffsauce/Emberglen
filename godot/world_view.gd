@@ -14,7 +14,7 @@ var st: Dictionary = {}
 var now_ms := 0
 
 const PX := 1.5
-const PX_HERO := 1.5
+const PX_HERO := PX # heroes use the same pixel grid as the world art
 const PX_VIEW := {"down": 0, "side": 1, "up": 2}
 const PX_WALK_FPS := 19.0 # walk frames per second at 150 world units per second
 const PX_WALK_SPEED := 150.0

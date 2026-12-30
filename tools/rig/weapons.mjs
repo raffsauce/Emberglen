@@ -2,7 +2,7 @@
 // half-size pixel canvases (about 16x40 px) with flat tones and a 1px dark outline.
 // Each maker trims the result and returns the grip point as a fraction of the height
 // from the top, so the hand always lands on the handle.
-import { canvas, finish, trim, rect, ell, cap, poly, smooth, tone, flat, lgrad, ball, cyl, setPixelMode, addOutline } from './paint.mjs';
+import { canvas, finish, trim, rect, ell, cap, poly, smooth, tone, flat, lgrad, ball, cyl, addOutline } from './paint.mjs';
 
 const STEEL = { light: [252, 253, 255], base: [198, 208, 224], dark: [104, 118, 148] };
 const GOLD = { light: [255, 238, 152], base: [226, 172, 70], dark: [140, 88, 40] };
@@ -30,8 +30,7 @@ function done(cv, gripY) {
 }
 
 // Straight sword: tapered blade with a fuller and a blue gem, curved gold guard, wrapped grip.
-export function makeSword() {
-  setPixelMode(true);
+function makeSword() {
   const cv = canvas(32, 78, 0.5), X = 16;
   const pts = [[X, 2.6], [X + 2.0, 7.4], [X + 3.4, 13.0], [X + 4.2, 18.6], [X + 4.2, 51.6], [X - 4.2, 51.6], [X - 4.2, 18.6], [X - 3.4, 13.0], [X - 2.0, 7.4]];
   poly(cv, smooth(pts, true, 4), (x, y) => { const c = tone(STEEL, ((X - x) / 4.2) * 1.05 - (y > 42 ? 0.12 : 0)); return [c[0], c[1], c[2], 1]; });
@@ -49,8 +48,7 @@ export function makeSword() {
 }
 
 // Orb staff: glowing blue orb in a gold cradle, wooden shaft with gold bands, red ribbon.
-export function makeStaff() {
-  setPixelMode(true);
+function makeStaff() {
   const cv = canvas(38, 90, 0.5), X = 19;
   cap(cv, X, 20.0, X, 84.0, 2.4, 2.0, cyl(WOOD, 0.64));
   cap(cv, X, 41.0, X, 43.6, 3.1, 3.1, cyl(GOLD, 0.6));
@@ -68,8 +66,7 @@ export function makeStaff() {
 }
 
 // Shepherd's crook: wooden curl that turns in at the tip, blue crystal charm, gold bands.
-export function makeCrook() {
-  setPixelMode(true);
+function makeCrook() {
   const cv = canvas(38, 92, 0.5), X = 19;
   cap(cv, X, 21.0, X, 85.0, 2.4, 2.0, cyl(WOOD, 0.64));
   cap(cv, X, 43.0, X, 45.6, 3.1, 3.1, cyl(GOLD, 0.6));
@@ -91,8 +88,7 @@ export function makeCrook() {
 }
 
 // Short dagger: slim gem-free blade, small gold guard, wrapped grip.
-export function makeDagger() {
-  setPixelMode(true);
+function makeDagger() {
   const cv = canvas(26, 50, 0.5), X = 13;
   const pts = [[X, 2.4], [X + 1.6, 6.6], [X + 2.9, 11.0], [X + 3.3, 15.0], [X + 3.3, 32.0], [X - 3.3, 32.0], [X - 3.3, 15.0], [X - 2.9, 11.0], [X - 1.6, 6.6]];
   poly(cv, smooth(pts, true, 4), (x, y) => { const c = tone(STEEL, ((X - x) / 3.3) * 1.05); return [c[0], c[1], c[2], 1]; });

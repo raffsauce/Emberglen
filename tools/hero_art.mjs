@@ -3,7 +3,7 @@
 // x 10 frames of 32x64 px: 0 idle, 1-4 walk, 5-8 attack (windup, swing, strike, recover), 9 cast.
 // Output: godot/assets/px/heroes/<name>.png (320x192) and godot/px_anim.gd.
 // Run: node tools/hero_art.mjs
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePNG } from './rig/paint.mjs';
@@ -33,7 +33,7 @@ function checkSheet(s, isHair) {
     }
     if (n < (isHair ? 64 : 400)) problems.push(tag + ' is almost empty (' + n + ' px)');
     if (minX < 1 || maxX > PW - 2 || minY < 1) problems.push(tag + ' touches the frame edge (' + minX + '..' + maxX + ', ' + minY + '..' + maxY + ')');
-    if (isHair) { if (maxY > 33) problems.push(tag + ' reaches too low (' + maxY + ')'); continue; }
+    if (isHair) { if (maxY > 29) problems.push(tag + ' reaches too low (' + maxY + ')'); continue; }
     if (maxY !== PH - 1) problems.push(tag + ' feet are not on the ground row (' + maxY + ')');
     // Every hand anchor must sit on the drawn hand of that frame.
     const P = POSES[VIEW_NAMES[v]][FRAMES[f]];
@@ -57,6 +57,15 @@ for (const [k, w] of Object.entries(weapons)) {
   if (n < 110) problems.push('weapon ' + k + ' is almost empty (' + n + ' px)');
   if (w.img.w > 24 || w.img.h > 48) problems.push('weapon ' + k + ' is too big (' + w.img.w + 'x' + w.img.h + ')');
 }
+
+// Every hair, class/gender body and armour kind the shared game data can show must have a sheet.
+const data = JSON.parse(readFileSync(path.join(ROOT, 'public', 'shared', 'data.json'), 'utf8'));
+const names = new Set([...bodySheets, ...hairSheets].map((s) => s.name));
+for (const h of data.look.hairs) if (!names.has('hair_' + h.id)) problems.push('no hair sheet for look hair "' + h.id + '"');
+for (const c of Object.keys(data.classes)) for (const g of ['m', 'f']) if (!names.has('body_' + c + '_' + g)) problems.push('no body sheet for ' + c + ' ' + g);
+const armorKinds = new Set();
+for (const item of Object.values(data.items)) { const l = item.look || {}; if (item.slot === 'armor' && l.kind) armorKinds.add(l.kind); }
+for (const k of armorKinds) if (!names.has('armor_' + k)) problems.push('no armor sheet for kind "' + k + '"');
 
 const man = buildManifest();
 if (man.size[0] !== PW || man.size[1] !== PH) problems.push('manifest size ' + man.size + ' does not match the frame size');

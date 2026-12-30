@@ -4,10 +4,10 @@
 // 3-step tones (light / base / dark), the face and hair styles are placed pixel by
 // pixel, and every frame gets a 1px dark outline.
 import {
-  FW, FH, newSheet, canvas, finish, rect, ell, cap, poly, smooth, mulc, mixc, tone, flat, lgrad, ball, cyl, addOutline, setPixelMode,
+  FW, FH, newSheet, canvas, finish, rect, ell, cap, poly, smooth, mulc, mixc, tone, flat, lgrad, ball, cyl, addOutline,
 } from './paint.mjs';
 import {
-  SKIN, SKIN_INK, EYE_COL, EYE_DARK, WHITE, MOUTH, BLUSH, HAIR, FRAMES, NFRAMES, OUTFITS, POSES, VIEW_NAMES,
+  SKIN, EYE_COL, EYE_DARK, WHITE, MOUTH, BLUSH, FRAMES, NFRAMES, OUTFITS, POSES, VIEW_NAMES,
   HIPF, HIPS, SHOULDER_F, SHOULDER_S, HEAD, HEAD_S,
 } from './outfits.mjs';
 
@@ -60,11 +60,17 @@ function drawLeg(cv, hip, leg, o, mulK = 1, side = false) {
   const [kx, ky] = leg.knee, [ax, ay] = leg.ankle, [tx, ty] = leg.toe;
   cap(cv, hip[0], hip[1], kx, ky, 5.6, 4.5, cyl(pants, 0.64));
   cap(cv, kx, ky, ax, ay, 4.5, 3.1, cyl(pants, 0.64));
+  // light strip down the front of the thigh and a shadow strip on the inner side
+  cap(cv, hip[0] - 2.4, hip[1] + 1.5, kx - 1.9, ky - 0.5, 1.0, 0.9, flat(pants.light));
+  cap(cv, hip[0] + 2.7, hip[1] + 2.5, kx + 2.3, ky + 0.4, 0.95, 0.85, flat(mulc(pants.dark, 0.85)));
   // boot shaft from mid-calf down, with a folded cuff at the top
   const bx = kx + (ax - kx) * 0.42, by = ky + (ay - ky) * 0.42;
   cap(cv, bx, by, ax, ay - 0.4, 4.0, 3.4, cyl(boots, 0.64));
-  // folded cuff: a short light band across the leg top with a dark seam under it
   const ll = Math.hypot(ax - kx, ay - ky) || 1, lx = (ax - kx) / ll, ly = (ay - ky) / ll, nx = -ly, ny = lx;
+  // light strip on the front of the boot shaft, dark strip on the back
+  cap(cv, bx - nx * 2.2 + lx * 3.0, by - ny * 2.2 + ly * 3.0, ax - nx * 1.8 - lx * 0.6, ay - ny * 1.8 - ly * 0.6, 0.9, 0.8, flat(tone(boots, 0.35)));
+  cap(cv, bx + nx * 2.4 + lx * 3.0, by + ny * 2.4 + ly * 3.0, ax + nx * 1.9 - lx * 0.6, ay + ny * 1.9 - ly * 0.6, 0.9, 0.8, flat(mulc(boots.dark, 0.85)));
+  // folded cuff: a short light band across the leg top with a dark seam under it
   cap(cv, bx - nx * 3.0, by - ny * 3.0, bx + nx * 3.0, by + ny * 3.0, 2.1, 2.1, cyl(shadeTone(boots, 1.06), 0.55));
   cap(cv, bx - nx * 2.8 + lx * 2.0, by - ny * 2.8 + ly * 2.0, bx + nx * 2.8 + lx * 2.0, by + ny * 2.8 + ly * 2.0, 0.8, 0.8, flat(mulc(boots.dark, 0.9)));
   // foot
@@ -148,8 +154,12 @@ function drawTorso(cv, view, o, P, girl) {
     poly(cv, smooth(L.concat(R.reverse()), true, 4), bodyPaint(cloth, cx, half, top, hemY - top, 0.95));
   }
 
-  // 2. torso silhouette
+  // 2. torso silhouette, with a light strip on the lit side and a shadow strip on the shaded side
   poly(cv, smooth(tablePoly(cx, y0, tbl, -1.6, 37.6, 1.3), true, 3), bodyPaint(cloth, cx, half, y0, 39.2));
+  if (!up) {
+    stroke(cv, [[cx - half * 0.6, y0 + 4.2], [cx - half * 0.68, y0 + 12.0], [cx - half * 0.58, y0 + 19.8]], 1.5, 1.2, flat(cloth.light));
+    stroke(cv, [[cx + half * 0.64, y0 + 4.4], [cx + half * 0.72, y0 + 12.2], [cx + half * 0.62, y0 + 20.2]], 1.5, 1.2, flat(cloth.dark));
+  }
 
   // 3. vest: open front shows the shirt underneath (front view only; back is solid)
   if (o.kind === 'vest' && c2) {
@@ -260,7 +270,7 @@ const pxOf = (hx, hy) => [Math.round((hx - 1) / 2), Math.round((hy - 1) / 2)];
 function drawHead(cv, view, girl, hx, hy, cls) {
   const [px, py] = pxOf(hx, hy);
   const eyeC = EYE_COL[cls] || EYE_COL.warrior, ECL = mixc(eyeC, WHITE, 0.36), ED = EYE_DARK;
-  const L = SKIN.light, B = SKIN.base, D = SKIN.dark, BR = [122, 84, 72];
+  const L = SKIN.light, B = SKIN.base, D = SKIN.dark, BR = [132, 92, 76];
   const put = (x, y, c) => PX1(cv, x, y, c);
   const row = (y, x0, x1, c) => { for (let x = x0; x <= x1; x++) put(x, y, c); };
   if (view === 'side') {
@@ -278,9 +288,9 @@ function drawHead(cv, view, girl, hx, hy, cls) {
     row(py + 2, px - 3, px + 3, B); put(px - 3, py + 2, D); put(px + 3, py + 2, D);
     row(py + 3, px - 2, px + 2, B); put(px - 2, py + 3, D); put(px + 2, py + 3, D);
     row(py + 4, px - 1, px + 1, B); put(px + 1, py + 4, D);
-    // ear, brow, eye, mouth
+    // ear, brow (one skin row above the eye), eye, mouth
     put(px - 1, py, D); put(px - 1, py + 1, D);
-    for (const x of [px + 1, px + 2, px + 3]) put(x, py - 2, BR);
+    put(px + 1, py - 3, BR); put(px + 2, py - 3, BR);
     put(px + 2, py - 1, WHITE); put(px + 3, py - 1, ED);
     put(px + 2, py, ECL); put(px + 3, py, ED);
     put(px + 3, py + 3, MOUTH);
@@ -426,9 +436,9 @@ function drawHair(cv, style, view, hx, hy) {
     row(py - 5, px - 6, px + 3, HBS); row(py - 5, px - 6, px - 4, HLT); row(py - 5, px + 2, px + 3, HDK);
   }
   row(py - 4, px - 6, px + 2, HBS); row(py - 4, px - 6, px - 5, HLT); row(py - 4, px + 1, px + 2, HDK);
-  row(py - 3, px - 6, px - 4, HBS); put(px - 6, py - 3, HLT); put(px - 4, py - 3, HDK); put(px + 2, py - 3, HDK); put(px + 3, py - 3, HDK);
+  row(py - 3, px - 6, px - 4, HBS); put(px - 6, py - 3, HLT); put(px - 4, py - 3, HDK);
   const yEnd = style === 'long' ? py + 14 : style === 'bob' ? py + 6 : py + 2;
-  for (let y = py - 2; y <= py + 2; y++) { row(y, px - 6, px - 4, HBS); put(px - 6, y, HLT); put(px - 4, y, HDK); }
+  for (let y = py - 2; y <= py + 2; y++) { row(y, px - 6, px - 4, HBS); put(px - 6, y, y <= py - 1 ? HLT : HBS); put(px - 4, y, HDK); }
   if (style === 'long') {
     for (let y = py + 3; y <= py + 12; y++) { row(y, px - 7, px - 3, HBS); col(px - 7, y, y, HLT); put(px - 3, y, HDK); }
     col(px - 5, py + 3, py + 12, HDK);
@@ -471,7 +481,6 @@ const BODY_SHEETS = [
 
 function renderBodyFrame(outfitKey, view, fname, opts) {
   const o = OUTFITS[outfitKey], P = POSES[view][fname], girl = !!opts.girl, cls = opts.cls || outfitKey;
-  setPixelMode(true);
   const cv = canvas(FW, FH, 0.5);
   const bob = P.bob, lean = P.lean;
   const hx = (view === 'side' ? HEAD_S.x : HEAD.x) + lean, hy = (view === 'side' ? HEAD_S.y : HEAD.y) + bob;
@@ -504,7 +513,6 @@ function renderBodyFrame(outfitKey, view, fname, opts) {
 
 function renderHairFrame(style, view, fname) {
   const P = POSES[view][fname];
-  setPixelMode(true);
   const cv = canvas(FW, FH, 0.5);
   const hx = (view === 'side' ? HEAD_S.x : HEAD.x) + P.lean, hy = (view === 'side' ? HEAD_S.y : HEAD.y) + P.bob;
   drawHair(cv, style, view, hx, hy);

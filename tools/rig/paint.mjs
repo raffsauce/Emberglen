@@ -1,17 +1,17 @@
-// 2D shape renderer for the hero sprites and weapons.
-// Shapes go onto a canvas at a chosen sample rate (ss): 0.5 point-samples the 64x128
-// design space straight onto the 32x64 pixel grid; a higher ss box-filters down for
-// smooth art. Every fill gets a paint function (flat colour, gradient, ball or
-// cylinder shading).
+// 2D pixel-art shape renderer for the hero sprites and weapons.
+// Shapes are placed in a 64x128 design space and point-sampled onto the 32x64 pixel grid
+// (canvas(w, h, 0.5): pixel i has its centre at 2i+1 in design units). Pixel mode snaps
+// shading to 3 flat tones (light, base, dark) and drops semi-transparent paint, so every
+// pixel is opaque and crisp. Every fill gets a paint function (flat colour, gradient,
+// ball or cylinder shading).
 import zlib from 'node:zlib';
 
-export const FW = 64, FH = 128, SS = 3;
+export const FW = 64, FH = 128;
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-// Pixel mode for the 32x64 hero: flat 3-step tones (light, base, dark) and no soft pixels.
-let PIXEL = false;
-export function setPixelMode(on) { PIXEL = on; }
+// Set by canvas(): true when the canvas samples onto the pixel grid (ss <= 1).
+let PIXEL = true;
 
 // ------------------------------------------------------------------ sheets
 export function newSheet(w, h) { return { w, h, data: new Uint8ClampedArray(w * h * 4) }; }
@@ -41,42 +41,29 @@ export function encodePNG(img) {
 }
 
 // ------------------------------------------------------------------ canvas
-// A frame canvas holds premultiplied float RGBA at ss times the frame size.
-// ss = 3 supersamples for smooth art; ss = 0.5 point-samples 64x128 art into a 32x64 pixel grid.
-export function canvas(w = FW, h = FH, ss = SS) {
+// A frame canvas holds float RGBA at ss times the frame size.
+// ss = 0.5 point-samples the 64x128 design space onto a 32x64 pixel grid.
+export function canvas(w = FW, h = FH, ss = 0.5) {
   const W = Math.max(1, Math.round(w * ss)), H = Math.max(1, Math.round(h * ss));
+  PIXEL = ss <= 1;
   return { w, h, ss, W, H, buf: new Float32Array(W * H * 4) };
 }
 
 function blend(cv, ix, iy, c) {
   let a = c[3] === undefined ? 1 : c[3];
-  if (PIXEL) { if (a < 0.5) return; a = 1; }
+  if (PIXEL) { if (a < 0.5) return; a = 1; } // pixel art: no soft pixels, only opaque or nothing
   if (a <= 0) return;
   const o = (iy * cv.W + ix) * 4, b = cv.buf, ia = 1 - a;
   b[o] = c[0] * a + b[o] * ia; b[o + 1] = c[1] * a + b[o + 1] * ia; b[o + 2] = c[2] * a + b[o + 2] * ia; b[o + 3] = a + b[o + 3] * ia;
 }
 
-// Box-filter the supersampled canvas down to an RGBA sheet (or copy pixels 1:1 when ss <= 1).
+// Copy the canvas pixels 1:1 to an opaque RGBA sheet (pixel art: every painted pixel has alpha 255).
 export function finish(cv) {
-  if (cv.ss <= 1) {
-    const out = newSheet(cv.W, cv.H);
-    for (let i = 0; i < cv.W * cv.H; i++) {
-      const s = i * 4, a = cv.buf[s + 3];
-      if (a <= 0.001) continue;
-      out.data[s] = cv.buf[s] / a; out.data[s + 1] = cv.buf[s + 1] / a; out.data[s + 2] = cv.buf[s + 2] / a; out.data[s + 3] = clamp(a, 0, 1) * 255;
-    }
-    return out;
-  }
-  const ss = cv.ss, out = newSheet(cv.w, cv.h), n = ss * ss;
-  for (let y = 0; y < cv.h; y++) for (let x = 0; x < cv.w; x++) {
-    let r = 0, g = 0, b = 0, a = 0;
-    for (let sy = 0; sy < ss; sy++) for (let sx = 0; sx < ss; sx++) {
-      const o = ((y * ss + sy) * cv.W + x * ss + sx) * 4;
-      r += cv.buf[o]; g += cv.buf[o + 1]; b += cv.buf[o + 2]; a += cv.buf[o + 3];
-    }
-    const d = (y * cv.w + x) * 4;
-    if (a > 1e-4) { out.data[d] = r / a; out.data[d + 1] = g / a; out.data[d + 2] = b / a; }
-    out.data[d + 3] = (a / n) * 255;
+  const out = newSheet(cv.W, cv.H);
+  for (let i = 0; i < cv.W * cv.H; i++) {
+    const s = i * 4, a = cv.buf[s + 3];
+    if (a <= 0.001) continue;
+    out.data[s] = cv.buf[s] / a; out.data[s + 1] = cv.buf[s + 1] / a; out.data[s + 2] = cv.buf[s + 2] / a; out.data[s + 3] = 255;
   }
   return out;
 }
@@ -177,12 +164,6 @@ export function cap(cv, x0, y0, x1, y1, r0, r1, paint) {
     blend(cv, ix, iy, paint(x, y, { u: (qx * px + qy * py) / r, t, x, y }));
   }
 }
-// Capsule with an ink rim (the rim is skipped in pixel mode; the outline pass replaces it).
-export function capInk(cv, x0, y0, x1, y1, r0, r1, ink, w, paint) {
-  if (w > 0 && !PIXEL) cap(cv, x0, y0, x1, y1, r0 + w, r1 + w, flat(ink));
-  cap(cv, x0, y0, x1, y1, r0, r1, paint);
-}
-
 // Catmull-Rom smoothing of control points into a closed or open polyline.
 export function smooth(pts, closed = true, seg = 6) {
   const n = pts.length, out = [];
@@ -218,13 +199,8 @@ function polyRaw(cv, pts, paint) {
   }
 }
 
-// Filled polygon: optional ink rim (outline drawn as thick edge capsules under the fill).
-export function poly(cv, pts, paint, o = {}) {
-  if (o.ink && o.inkW > 0 && !PIXEL) {
-    polyRaw(cv, pts, flat(o.ink));
-    const n = pts.length;
-    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; cap(cv, a[0], a[1], b[0], b[1], o.inkW, o.inkW, flat(o.ink)); }
-  }
+// Filled polygon.
+export function poly(cv, pts, paint) {
   polyRaw(cv, pts, paint);
 }
 
