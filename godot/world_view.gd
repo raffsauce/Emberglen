@@ -17,7 +17,8 @@ const PX := 1.5
 const PX_FW := 32
 const PX_FH := 65
 const PX_VIEW := {"down": 0, "side": 1, "up": 2}
-const PX_WALK_FPS := 10.0
+const PX_WALK_FPS := 13.0
+const PX_WALK_PHASE := Vector2(0.013, 0.007)
 const MONSTER_SCALE := {"slime": 1.0, "imp": 1.1, "wolf": 1.25, "bat": 1.1, "warden": 1.0, "hollow_king": 1.15}
 const SIGN_Y := {"Hall": 66.0, "Herbs": 55.0, "Forge": 55.0, "Storage": 53.0, "Inn": 55.0}
 # Which class body each NPC uses (the NPC look comes from data.json).
@@ -622,6 +623,10 @@ static func _px_for(def: Dictionary) -> Dictionary:
 	var hair_col: Color = GameData.col(GameData.look_hex(str(look.get("color", "brown"))))
 	return {"body": body, "hair": hair, "hair_col": hair_col, "equip": equip, "cls": cls_id}
 
+# Walk cycle phase for a hero at (x, y) at time t: the whole part picks the walk frame.
+static func walk_phase(t: float, x: float, y: float) -> float:
+	return t * PX_WALK_FPS + x * PX_WALK_PHASE.x + y * PX_WALK_PHASE.y
+
 static func _draw_weapon(n: CanvasItem, wtex: Texture2D, wkind: String, wx: float, wy: float, face: float, ang: float, wtier: int, wcol: Color, a: float, sc: float) -> void:
 	var tier_k: float = 1.0 + float(mini(wtier - 1, 4)) * 0.04
 	var dw2: float = roundf(float(wtex.get_width()) * PX * sc * tier_k)
@@ -665,21 +670,19 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	if p.is_empty():
 		return
 	var view: int = int(PX_VIEW.get(mode, 0))
-	# Whole-frame pixel animation (see tools/hero_art.mjs): 0 idle, 1-4 walk (contact, passing,
-	# contact, passing), 5-8 attack (windup, swing, strike, recover), 9 cast.
-	var frame: int = 0
+	# Whole-frame pixel animation (see tools/hero_art.mjs): the frame numbers come from the manifest.
+	var F: Dictionary = PxAnim.DATA["frames"]
+	var frame: int = int(F["idle"])
 	if walking:
-		frame = 1 + (int(floor(t * PX_WALK_FPS + x * 0.013 + y * 0.007)) % 4)
+		frame = int(F["walk"]) + (int(floor(walk_phase(t, x, y))) % 4)
 	elif anim_attack:
-		frame = 8
-		if ap < 0.16:
-			frame = 5
-		elif ap < 0.40:
-			frame = 6
-		elif ap < 0.62:
-			frame = 7
+		var step: int = 0
+		for thr in F["attack_steps"]:
+			if ap >= float(thr):
+				step += 1
+		frame = int(F["attack"]) + step
 	elif anim_cast:
-		frame = 9
+		frame = int(F["cast"])
 	var k: float = PX * sc
 	var dw: float = roundf(32.0 * k * sx)
 	var dh: float = roundf(65.0 * k)

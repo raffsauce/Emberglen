@@ -71,22 +71,15 @@ export function encodePNG(img) {
 
 // ------------------------------------------------------------------ drawing
 
-export function put(img, x, y, c, a = 255, mul = 1) {
+export function put(img, x, y, c) {
   x = Math.round(x); y = Math.round(y);
   if (x < 0 || y < 0 || x >= img.w || y >= img.h) return;
   const o = (y * img.w + x) * 4;
-  img.data[o] = Math.min(255, Math.round(c[0] * mul));
-  img.data[o + 1] = Math.min(255, Math.round(c[1] * mul));
-  img.data[o + 2] = Math.min(255, Math.round(c[2] * mul));
-  img.data[o + 3] = a;
+  img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
 }
 export function isOp(img, x, y) {
   if (x < 0 || y < 0 || x >= img.w || y >= img.h) return false;
   return img.data[(y * img.w + x) * 4 + 3] > 128;
-}
-export function erase(img, x, y) {
-  if (x < 0 || y < 0 || x >= img.w || y >= img.h) return;
-  img.data[(y * img.w + x) * 4 + 3] = 0;
 }
 export function rect(img, x0, y0, x1, y1, c) {
   for (let y = Math.round(y0); y <= Math.round(y1); y++) for (let x = Math.round(x0); x <= Math.round(x1); x++) put(img, x, y, c);
@@ -159,8 +152,3 @@ export function composite(dst, src, dx = 0, dy = 0, mul = 1) {
   }
 }
 
-// Outline a part layer, then put it on the frame.
-export function stamp(dst, part, dx = 0, dy = 0, mul = 1, outline = null) {
-  if (outline) addOutline(part, outline);
-  composite(dst, part, dx, dy, mul);
-}

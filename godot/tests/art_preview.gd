@@ -47,7 +47,7 @@ class Board extends Node2D:
 
 	# Time value that makes draw_hero show walk frame k (0..3 = step left, passing, step right, passing).
 	func _t_for(x: float, y: float, k: int) -> float:
-		return (float(k) + 0.5 + 400.0 - (x * 0.013 + y * 0.007)) / WorldView.PX_WALK_FPS
+		return (float(k) + 0.5 + 400.0 - (x * WorldView.PX_WALK_PHASE.x + y * WorldView.PX_WALK_PHASE.y)) / WorldView.PX_WALK_FPS
 
 	func _draw() -> void:
 		draw_rect(Rect2(0, 0, 900, 300), Color("#5f9a55"))
@@ -98,14 +98,15 @@ class AttackBoard extends Board:
 		var col := 0
 		for mode in ["down", "side", "up"]:
 			var dir: Vector2 = DIRS[mode]
-			var x0: float = 28.0 + col * 58.0
+			var x0: float = 23.0 + col * 48.5
 			WorldView.draw_hero(self, x0, y, def, 0.0, false, dir.x, false, 1.0, "", 0.0, Color.WHITE, dir.y)
 			col += 1
-			for ap in [0.12, 0.30, 0.52]:
-				var wx: float = 28.0 + col * 58.0
+			# windup, swing, strike, recover
+			for ap in [0.12, 0.30, 0.52, 0.86]:
+				var wx: float = 23.0 + col * 48.5
 				WorldView.draw_hero(self, wx, y, def, 0.0, false, dir.x, false, 1.0, "attack", float(ap), Color("#ffe2a8"), dir.y)
 				col += 1
-			var cx: float = 28.0 + col * 58.0
+			var cx: float = 23.0 + col * 48.5
 			WorldView.draw_hero(self, cx, y, def, 0.0, false, dir.x, false, 1.0, "cast", 0.5, Color("#9fd8ff"), dir.y)
 			col += 1
 

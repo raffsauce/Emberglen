@@ -7,7 +7,7 @@ const OH = 46; // last torso row
 const dim = (c, m) => [Math.round(c[0] * m), Math.round(c[1] * m), Math.round(c[2] * m)];
 
 // ------------------------------------------------------------------ legs
-export function legPart(hip, knee, foot, o, side) {
+function legPart(hip, knee, foot, o, side) {
   const L = layer();
   const [kx, ky] = knee, [fx, fy] = foot;
   seg(L, hip[0], hip[1], kx, ky, 6.0, o.pants);
@@ -25,7 +25,7 @@ export function legPart(hip, knee, foot, o, side) {
 }
 
 // ------------------------------------------------------------------ arms
-export function armPart(sh, hand, o) {
+function armPart(sh, hand, o) {
   const L = layer();
   const dx = hand[0] - sh[0], dy = hand[1] - sh[1];
   const len = Math.hypot(dx, dy) || 1;
@@ -41,7 +41,7 @@ export function armPart(sh, hand, o) {
 }
 
 // ------------------------------------------------------------------ torso
-export function torsoPart(view, o, hem, girl) {
+function torsoPart(view, o, hem, girl) {
   const L = layer();
   const side = view === 'side';
   const cx = side ? 15.3 : 15.5;
@@ -160,7 +160,7 @@ export function torsoPart(view, o, hem, girl) {
 }
 
 // ------------------------------------------------------------------ head
-export function headPart(view, girl) {
+function headPart(view, girl) {
   const L = layer();
   // neck first, the head covers its top
   rect(L, 13, 24, 18, 28, SKIN_SH);
@@ -197,7 +197,7 @@ export function headPart(view, girl) {
 
 // ------------------------------------------------------------------ hair
 // Hair is drawn in grey values (see HAIR) and tinted by the hair colour in game.
-export const HAIR_STYLES = ['short', 'bob', 'long', 'pony', 'twin', 'spiky'];
+const HAIR_STYLES = ['short', 'bob', 'long', 'pony', 'twin', 'spiky'];
 
 // Last hair row across the forehead (front view, x = 8..23; side view, x = 12..24).
 const FRONT_FRINGE = {
@@ -242,7 +242,7 @@ function hairFinish(L) {
   return L;
 }
 
-export function hairPart(style, view) {
+function hairPart(style, view) {
   const L = layer();
   const side = view === 'side';
   const up = view === 'up';
@@ -322,7 +322,7 @@ export function hairPart(style, view) {
 
 function shPos(base, P) { return [base[0] + P.lean, base[1] + P.bob]; }
 
-export function renderBodyFrame(outfitKey, view, fname, opts) {
+function renderBodyFrame(outfitKey, view, fname, opts) {
   const o = OUTFITS[outfitKey];
   const P = POSES[view][fname];
   const dst = layer();
@@ -350,26 +350,29 @@ export function renderBodyFrame(outfitKey, view, fname, opts) {
   return dst;
 }
 
-export function renderHairFrame(style, view, fname) {
+function renderHairFrame(style, view, fname) {
   const P = POSES[view][fname];
   const dst = layer();
   composite(dst, hairPart(style, view), P.lean, P.bob);
   return dst;
 }
 
+// Returns the sheet image and the single frames (for the build checks).
 function sheetFrom(renderFrame) {
   const out = newImg(FW * NFRAMES, FH * 3);
-  for (let v = 0; v < 3; v++) for (let f = 0; f < NFRAMES; f++) {
+  const frames = [];
+  for (let v = 0; v < 3; v++) { frames[v] = []; for (let f = 0; f < NFRAMES; f++) {
     const fr = renderFrame(VIEW_NAMES[v], FRAMES[f]);
+    frames[v][f] = fr;
     for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
       const s = (y * FW + x) * 4, d = ((v * FH + y) * out.w + f * FW + x) * 4;
       out.data[d] = fr.data[s]; out.data[d + 1] = fr.data[s + 1]; out.data[d + 2] = fr.data[s + 2]; out.data[d + 3] = fr.data[s + 3];
     }
-  }
-  return out;
+  } }
+  return { img: out, frames };
 }
 
-export const BODY_SHEETS = [
+const BODY_SHEETS = [
   { name: 'body_warrior_m', outfit: 'warrior', girl: false },
   { name: 'body_warrior_f', outfit: 'warrior', girl: true },
   { name: 'body_mage_m', outfit: 'mage', girl: false },
@@ -387,10 +390,10 @@ export const BODY_SHEETS = [
 ];
 
 export function buildBodySheets() {
-  return BODY_SHEETS.map((b) => ({ name: b.name, img: sheetFrom((v, f) => renderBodyFrame(b.outfit, v, f, { girl: b.girl })) }));
+  return BODY_SHEETS.map((b) => ({ name: b.name, ...sheetFrom((v, f) => renderBodyFrame(b.outfit, v, f, { girl: b.girl })) }));
 }
 export function buildHairSheets() {
-  return HAIR_STYLES.map((s) => ({ name: 'hair_' + s, img: sheetFrom((v, f) => renderHairFrame(s, v, f)) }));
+  return HAIR_STYLES.map((s) => ({ name: 'hair_' + s, ...sheetFrom((v, f) => renderHairFrame(s, v, f)) }));
 }
 
 // Hand anchors and weapon angles for every frame, so the game can draw the weapon
@@ -407,5 +410,6 @@ export function buildManifest() {
       if (v !== 'side') off[v].push(P.o);
     }
   }
-  return { frames: { idle: 0, walk: 1, attack: 5, cast: 9 }, hand, off, angle };
+  // attack_steps are the attack-progress values where the next attack frame starts.
+  return { frames: { idle: 0, walk: 1, attack: 5, cast: 9, attack_steps: [0.16, 0.40, 0.62] }, hand, off, angle };
 }

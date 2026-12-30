@@ -1,4 +1,6 @@
 // Pixel weapons for the hero. Drawn in a tiny ASCII canvas, trimmed, then outlined.
+// Each maker also returns the grip point (fraction of the height from the top)
+// so the hand always lands on the handle.
 import { newImg, put } from './pixels.mjs';
 
 const RGB = {
@@ -20,7 +22,8 @@ function canvas(w, h) {
 }
 
 // Trim to the painted pixels, add 1px padding and a dark outline around the whole shape.
-function finish(cv, outline = [36, 26, 38]) {
+// gripY (canvas row) becomes the grip fraction returned to the caller.
+function finish(cv, gripY, outline = [34, 24, 36]) {
   let minx = cv.w, miny = cv.h, maxx = -1, maxy = -1;
   for (let y = 0; y < cv.h; y++) for (let x = 0; x < cv.w; x++) if (cv.a[y * cv.w + x]) {
     if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
@@ -44,109 +47,103 @@ function finish(cv, outline = [36, 26, 38]) {
     }
     if (near) put(img, x, y, outline);
   }
-  return img;
+  return { img, grip: (gripY - miny + 1.5) / h };
 }
 
+// Straight sword: slim blade, curved gold guard, short wrapped grip.
 export function makeSword() {
-  const c = canvas(15, 40);
-  const X = 7;
-  for (let y = 1; y <= 23; y++) {
-    let pts;
-    if (y === 1) pts = [[0, 'W']];
-    else if (y === 2) pts = [[-1, 'W'], [0, 'W'], [1, 'S']];
-    else if (y === 3) pts = [[-2, 'W'], [-1, 'W'], [0, 'S'], [1, 'M']];
-    else if (y >= 7 && y <= 9) pts = [[-2, 'W'], [-1, 'W'], [0, 'S'], [1, 'M'], [2, 'D']];
-    else pts = [[-2, 'W'], [-1, 'S'], [0, 'S'], [1, 'M'], [2, 'D']];
-    for (const [dx, ch] of pts) c.set(X + dx, y, ch);
+  const c = canvas(13, 36);
+  const X = 6;
+  c.set(X, 1, 'W');
+  c.row(X - 1, 2, 'WWS');
+  for (let y = 3; y <= 19; y++) {
+    if (y === 3) { c.row(X - 1, y, 'WWSM'); continue; }
+    const hi = (y >= 6 && y <= 9) ? 'W' : 'S';
+    c.set(X - 1, y, 'W'); c.set(X, y, hi); c.set(X + 1, y, 'M'); c.set(X + 2, y, 'D');
   }
-  c.row(X - 4, 24, 'YYYYYYYYY');
-  c.row(X - 6, 25, 'YYGGGGCGGGGYY');
-  c.row(X - 6, 26, 'OOGGGGcGGGGOO');
+  c.row(X - 4, 20, 'YYYYYYYYY');
+  c.row(X - 5, 21, 'YYGGGCGGGYY');
+  c.row(X - 4, 22, 'OOGGGcGGGOO');
   const wrap = ['lgn', 'nlg', 'gnl'];
-  for (let i = 0; i < 7; i++) c.row(X - 1, 27 + i, wrap[i % 3]);
-  c.row(X - 1, 34, 'YGY');
-  c.row(X - 2, 35, 'YGGGY');
-  c.row(X - 1, 36, 'OGO');
-  return finish(c);
+  for (let i = 0; i < 5; i++) c.row(X - 1, 23 + i, wrap[i % 3]);
+  c.row(X - 1, 28, 'YGY');
+  c.row(X - 2, 29, 'YGGGY');
+  c.row(X - 1, 30, 'OGO');
+  return finish(c, 25);
 }
 
+// Orb staff: small glowing orb in a gold cradle, slim shaft, red ribbon.
 export function makeStaff() {
-  const c = canvas(16, 44);
-  const X = 7;
-  for (let y = 15; y <= 41; y++) { c.set(X - 1, y, 'L'); c.set(X, y, 'B'); c.set(X + 1, y, 'N'); }
-  c.row(X - 1, 27, 'YGY');
-  c.row(X - 1, 28, 'OGO');
-  c.row(X - 3, 12, 'YYYYYYY');
-  c.row(X - 2, 13, 'YGGGY');
-  c.row(X - 1, 14, 'OGO');
-  c.set(X + 3, 13, 'R'); c.set(X + 4, 14, 'R'); c.set(X + 4, 15, 'r'); c.set(X + 5, 16, 'r');
-  c.set(X + 5, 14, 'R'); c.set(X + 5, 15, 'R'); c.set(X + 6, 16, 'r');
-  const cy = 6.5, R = 6.0;
-  for (let y = 0; y < 14; y++) for (let x = 0; x < 16; x++) {
+  const c = canvas(13, 42);
+  const X = 6;
+  const cy = 6.0, R = 5.0;
+  for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) {
     const dx = x - X, dy = y - cy, d = Math.hypot(dx, dy);
-    if (Math.abs(d - R) > 0.72) continue;
-    if (dy < -2.6 && Math.abs(dx) < 2.0) continue;
-    const ch = dx + dy > 2.2 ? 'O' : (d > R ? 'Y' : 'G');
+    if (Math.abs(d - R) > 0.7) continue;
+    if (dy < -2.4 && Math.abs(dx) < 2.2) continue; // open top shows the orb
+    const ch = dx + dy > 1.6 ? 'O' : (d > R ? 'Y' : 'G');
     c.set(x, y, ch);
   }
-  for (let y = 0; y < 14; y++) for (let x = 0; x < 16; x++) {
+  for (let y = 0; y < 12; y++) for (let x = 0; x < 13; x++) {
     const dx = x - X, dy = y - cy, d = Math.hypot(dx, dy);
-    if (d > 3.9) continue;
+    if (d > 3.15) continue;
     let ch = 'c';
-    if (d > 3.1) ch = 'e';
-    else if (dx + dy < -3.0) ch = 'W';
-    else if (dx + dy < -1.4) ch = 'C';
+    if (d > 2.45) ch = 'e';
+    else if (dx + dy < -2.2) ch = 'W';
+    else if (dx + dy < -1.0) ch = 'C';
     c.set(x, y, ch);
   }
-  return finish(c);
+  c.row(X - 2, 11, 'YGGGY');
+  c.row(X - 1, 12, 'OGO');
+  c.set(X + 4, 11, 'R'); c.set(X + 4, 12, 'R'); c.set(X + 5, 13, 'r'); c.set(X + 5, 14, 'r');
+  for (let y = 13; y <= 35; y++) { c.set(X - 1, y, 'L'); c.set(X, y, 'B'); c.set(X + 1, y, 'N'); }
+  c.row(X - 1, 25, 'YGY');
+  c.row(X - 1, 26, 'OGO');
+  c.row(X - 1, 36, 'OGO');
+  return finish(c, 29);
 }
 
+// Shepherd's crook: wooden curl open at the lower right, blue charm, slim shaft.
 export function makeCrook() {
-  const c = canvas(16, 46);
-  const X = 7;
-  for (let y = 15; y <= 43; y++) { c.set(X - 1, y, 'L'); c.set(X, y, 'B'); c.set(X + 1, y, 'N'); }
-  c.row(X - 2, 15, 'YGGGY');
-  c.row(X - 1, 16, 'OGO');
-  c.row(X - 1, 31, 'YGY');
-  c.row(X - 1, 32, 'OGO');
-  const cy = 8.5, R = 5.8;
-  for (let y = 0; y < 17; y++) for (let x = 0; x < 16; x++) {
+  const c = canvas(13, 44);
+  const X = 6;
+  const cy = 8.5, R = 4.7;
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 13; x++) {
     const dx = x - X, dy = y - cy, d = Math.hypot(dx, dy);
-    if (Math.abs(d - R) > 0.85) continue;
-    if (dy > 2.2 && dx > 0.6) continue;
-    const ch = dx + dy < -2.6 ? 'L' : (dx + dy > 3.0 ? 'N' : 'B');
+    if (Math.abs(d - R) > 0.8) continue;
+    if (dy > 1.6 && dx > 0.5) continue; // the hook opens here
+    const ch = dx + dy < -2.2 ? 'L' : (dx + dy > 2.4 ? 'N' : 'B');
     c.set(x, y, ch);
   }
-  c.set(X + 5, 12, 'C');
-  c.row(X + 4, 13, 'CWc');
-  c.row(X + 4, 14, 'cce');
-  c.set(X + 5, 15, 'e');
-  return finish(c);
+  c.set(X + 3, 11, 'C');
+  c.row(X + 2, 12, 'CWc');
+  c.row(X + 2, 13, 'cce');
+  c.set(X + 3, 14, 'e');
+  c.row(X - 2, 14, 'YGGGY');
+  c.row(X - 1, 15, 'OGO');
+  for (let y = 15; y <= 39; y++) { c.set(X - 1, y, 'L'); c.set(X, y, 'B'); c.set(X + 1, y, 'N'); }
+  c.row(X - 1, 30, 'YGY');
+  c.row(X - 1, 31, 'OGO');
+  c.row(X - 1, 40, 'OGO');
+  return finish(c, 33);
 }
 
+// Short dagger: slim blade, small guard, wrapped grip.
 export function makeDagger() {
-  const c = canvas(11, 24);
-  const X = 5;
-  for (let y = 1; y <= 11; y++) {
-    let pts;
-    if (y === 1) pts = [[0, 'W']];
-    else if (y === 2) pts = [[-1, 'W'], [0, 'W'], [1, 'S']];
-    else if (y === 6) pts = [[-2, 'W'], [-1, 'W'], [0, 'S'], [1, 'M'], [2, 'D']];
-    else pts = [[-2, 'W'], [-1, 'S'], [0, 'S'], [1, 'M'], [2, 'D']];
-    for (const [dx, ch] of pts) c.set(X + dx, y, ch);
-  }
-  c.row(X - 3, 12, 'WWSSMMD');
-  c.row(X - 4, 13, 'YYGGGGGYY');
-  c.row(X - 4, 14, 'OGGGcGGGO');
+  const c = canvas(9, 22);
+  const X = 4;
+  c.set(X, 1, 'W');
+  c.row(X - 1, 2, 'WWS');
+  for (let y = 3; y <= 10; y++) { c.set(X - 1, y, 'W'); c.set(X, y, y === 5 || y === 6 ? 'W' : 'S'); c.set(X + 1, y, 'M'); c.set(X + 2, y, 'D'); }
+  c.row(X - 3, 11, 'YYYYYYY');
+  c.row(X - 3, 12, 'OGGcGGO');
   const wrap = ['lgn', 'nlg', 'gnl', 'lgn'];
-  for (let i = 0; i < 4; i++) c.row(X - 1, 15 + i, wrap[i % 3]);
-  c.row(X - 2, 19, 'YGGGY');
-  c.row(X - 1, 20, 'OGO');
-  return finish(c);
+  for (let i = 0; i < 4; i++) c.row(X - 1, 13 + i, wrap[i % 3]);
+  c.row(X - 1, 17, 'YGY');
+  c.row(X - 2, 18, 'YGGGY');
+  c.row(X - 1, 19, 'OGO');
+  return finish(c, 15);
 }
-
-// Fraction of the weapon height, from the top, where the hand holds it.
-export const GRIP = { sword: 0.79, staff: 0.75, crook: 0.75, daggers: 0.74 };
 
 export function buildWeapons() {
   return { sword: makeSword(), staff: makeStaff(), crook: makeCrook(), daggers: makeDagger() };
