@@ -17,7 +17,7 @@ const PX := 1.5
 const PX_FW := 32
 const PX_FH := 65
 const PX_VIEW := {"down": 0, "side": 1, "up": 2}
-const PX_WALK_FPS := 8.0
+const PX_WALK_FPS := 10.0
 const MONSTER_SCALE := {"slime": 1.0, "imp": 1.1, "wolf": 1.25, "bat": 1.1, "warden": 1.0, "hollow_king": 1.15}
 const SIGN_Y := {"Hall": 66.0, "Herbs": 55.0, "Forge": 55.0, "Storage": 53.0, "Inn": 55.0}
 # Which class body each NPC uses (the NPC look comes from data.json).
@@ -596,8 +596,8 @@ static func _weapon_kind_for(cls_id: String) -> String:
 		"priest": return "crook"
 	return "sword"
 
-# Pixel hero sheets: res://assets/px/heroes/*.png, 3 frames of 32x65 (down, side, up), foot at (16, 64).
-# Bodies are full sprites, hair sheets are silver (tinted with the hair color), armor sheets replace the body.
+# Pixel hero sheets: res://assets/px/heroes/*.png, 10 frames of 32x65 per view (down, side, up), foot at (16, 64).
+# Bodies are full sprites, hair sheets are grey (tinted with the hair color), armor sheets replace the body.
 static func _px_for(def: Dictionary) -> Dictionary:
 	var cls_id: String = str(def.get("cls", def.get("id", "warrior")))
 	var look: Dictionary = GameData.clean_look(def.get("look", {}), cls_id)
@@ -607,48 +607,20 @@ static func _px_for(def: Dictionary) -> Dictionary:
 	var armor_kind := ""
 	if equip.get("armor", null) != null and str(equip.get("armor", "")) != "":
 		armor_kind = str(GameData.ITEMS.get(str(equip.get("armor", "")), {}).get("look", {}).get("kind", ""))
-	var w: String = "" # the old _w stride sheets were removed; the walk moves the legs in draw_hero
 	var gender_id: String = str(look.get("gender", "m"))
 	var body: Texture2D = null
 	if armor_kind != "":
-		body = _tex("heroes/armor_" + armor_kind + w)
-		if body == null:
-			body = _tex("heroes/armor_" + armor_kind)
+		body = _tex("heroes/armor_" + armor_kind)
 	if body == null:
-		body = _tex("heroes/body_%s_%s%s" % [cls_id, gender_id, w])
-		if body == null:
-			body = _tex("heroes/body_%s_%s" % [cls_id, gender_id])
+		body = _tex("heroes/body_%s_%s" % [cls_id, gender_id])
 	if body == null:
 		body = _tex("heroes/body_%s_m" % cls_id)
 	if body == null:
 		return {}
 	var hair_id: String = str(look.get("hair", "short"))
 	var hair: Texture2D = _tex("heroes/hair_" + hair_id)
-	if hair == null:
-		var fb: Dictionary = {"twin": "pony", "spiky": "short"}
-		if fb.has(hair_id):
-			hair = _tex("heroes/hair_" + str(fb[hair_id]))
 	var hair_col: Color = GameData.col(GameData.look_hex(str(look.get("color", "brown"))))
 	return {"body": body, "hair": hair, "hair_col": hair_col, "equip": equip, "cls": cls_id}
-
-# Weapon swing angle (degrees) for the 3 attack frames: windup, strike sweep, recover.
-static func _atk_angle(frames: Array, ap: float) -> float:
-	if frames.is_empty():
-		return 0.0
-	var a0: float = float(frames[0])
-	var a1: float = float(frames[1]) if frames.size() > 1 else a0
-	var a2: float = float(frames[2]) if frames.size() > 2 else a1
-	if ap < 0.30:
-		return a0
-	if ap < 0.55:
-		var u: float = (ap - 0.30) / 0.25
-		var e: float = 1.0 - (1.0 - u) * (1.0 - u)
-		return lerpf(a0, a1, e)
-	if ap < 0.72:
-		return a1
-	var u2: float = (ap - 0.72) / 0.28
-	var e2: float = u2 * u2 * (3.0 - 2.0 * u2)
-	return lerpf(a1, a2, e2)
 
 static func _draw_weapon(n: CanvasItem, wtex: Texture2D, wkind: String, wx: float, wy: float, face: float, ang: float, wtier: int, wcol: Color, a: float, sc: float) -> void:
 	var tier_k: float = 1.0 + float(mini(wtier - 1, 4)) * 0.04
@@ -684,24 +656,30 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	var anim_cast: bool = anim_kind == "cast" and not dead
 	var walking: bool = moving and not anim_attack and not anim_cast
 	var lunge := Vector2.ZERO
-	var lift_anim: float = 0.0
 	if anim_attack:
-		lunge = dir.normalized() * 10.0 * sin(ap * PI)
-	elif anim_cast:
-		lift_anim = -7.0 * sin(ap * PI)
-	var draw_y: float = roundf(y + lift_anim + lunge.y)
+		lunge = dir.normalized() * 8.0 * sin(ap * PI)
+	var draw_y: float = roundf(y + lunge.y)
 	var draw_x: float = roundf(x + lunge.x)
 	_oval(n, x, y + 1.0, 13.0 * sc * maxf(0.5, sx), 5.0 * sc, Color(0, 0, 0, 0.26 * a))
 	var p: Dictionary = _px_for(def)
 	if p.is_empty():
 		return
 	var view: int = int(PX_VIEW.get(mode, 0))
-	# Whole-frame pixel animation (see tools/hero_art.mjs): 0 = idle, 1..4 = step left, passing, step right, passing.
+	# Whole-frame pixel animation (see tools/hero_art.mjs): 0 idle, 1-4 walk (contact, passing,
+	# contact, passing), 5-8 attack (windup, swing, strike, recover), 9 cast.
 	var frame: int = 0
-	var walk_ph: float = 0.0
 	if walking:
-		walk_ph = t * PX_WALK_FPS + x * 0.013 + y * 0.007
-		frame = 1 + (int(floor(walk_ph)) % 4)
+		frame = 1 + (int(floor(t * PX_WALK_FPS + x * 0.013 + y * 0.007)) % 4)
+	elif anim_attack:
+		frame = 8
+		if ap < 0.16:
+			frame = 5
+		elif ap < 0.40:
+			frame = 6
+		elif ap < 0.62:
+			frame = 7
+	elif anim_cast:
+		frame = 9
 	var k: float = PX * sc
 	var dw: float = roundf(32.0 * k * sx)
 	var dh: float = roundf(65.0 * k)
@@ -727,37 +705,19 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	var wcol: Color = GameData.col(str(weapon_item.get("color", "#dfe6ee")))
 	var ring_id: String = str(equip.get("ring", "")) if equip.get("ring", null) != null else ""
 	var ring_col: Color = GameData.col(str(GameData.ITEMS.get(ring_id, {}).get("color", "#ffe08a")))
-	var rest_tbl: Dictionary = PxAnim.DATA["rest"]
-	var rest: float = float(rest_tbl.get(wkind, rest_tbl["sword"]).get(mode, 0.0))
-	var raise: float = 0.0
-	var wang: float = deg_to_rad(rest)
-	var off_wang: float = deg_to_rad(-rest)
-	if walking:
-		# A small sway that follows the step rhythm.
-		var sway: float = sin(walk_ph * PI * 0.5) * 4.0
-		wang += deg_to_rad(sway)
-		off_wang -= deg_to_rad(sway)
-	if anim_attack:
-		var tbl: Dictionary = PxAnim.DATA["attack"]
-		if tbl.has(wkind):
-			var fr: Array = tbl[wkind][mode]
-			wang = deg_to_rad(_atk_angle(fr, ap))
-			off_wang = deg_to_rad(-_atk_angle(fr, clampf(ap - 0.10, 0.0, 1.0)))
-	elif anim_cast:
-		var up_k: float = sin(ap * PI)
-		raise = 5.0 * up_k
-		wang = deg_to_rad(lerpf(rest, -4.0 if mode != "up" else 4.0, up_k))
-		off_wang = -wang
-	var hand: Array = PxAnim.DATA["hand"][mode]
+	# The weapon sits in the hand of the current frame: the pose frames carry the swing.
+	var hand: Array = PxAnim.DATA["hand"][mode][frame]
+	var wang: float = deg_to_rad(float(PxAnim.DATA["angle"][mode][frame]))
+	var off_wang: float = -wang
 	var wx: float = roundf(draw_x + face * (float(hand[0]) - 16.0) * k * sx)
-	var wy: float = roundf(draw_y + (float(hand[1]) - 64.0 - raise) * k)
+	var wy: float = roundf(draw_y + (float(hand[1]) - 64.0) * k)
 	var wtex: Texture2D = _tex("heroes/weapon_" + wkind)
 	if wtex != null:
 		# The thief carries a second dagger in the other hand in the front and back views.
 		if wkind == "daggers" and PxAnim.DATA["off"].has(mode):
-			var off: Array = PxAnim.DATA["off"][mode]
+			var off: Array = PxAnim.DATA["off"][mode][frame]
 			var ox2: float = roundf(draw_x + face * (float(off[0]) - 16.0) * k * sx)
-			var oy2: float = roundf(draw_y + (float(off[1]) - 64.0 - raise * 0.6) * k)
+			var oy2: float = roundf(draw_y + (float(off[1]) - 64.0) * k)
 			_draw_weapon(n, wtex, wkind, ox2, oy2, face, off_wang, wtier, wcol, a * 0.96, sc)
 		_draw_weapon(n, wtex, wkind, wx, wy, face, wang, wtier, wcol, a, sc)
 		if ring_id != "":

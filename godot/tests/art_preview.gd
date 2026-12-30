@@ -1,7 +1,7 @@
 extends SceneTree
-## Renders the hero walk frames and weapon swings for an art check (needs a display, not --headless).
+## Renders the hero walk frames, attack frames and cast frame for an art check (needs a display, not --headless).
 ## Run: godot --path godot -s res://tests/art_preview.gd -- --out=C:/tmp/emberglen_art
-## Writes walk_a.png, walk_b.png and attack.png (1800x600 each).
+## Writes walk_a.png, walk_b.png, attack_a.png and attack_b.png (1800x600 each).
 
 var out_dir := "user://art"
 var board: Node2D
@@ -101,7 +101,7 @@ class AttackBoard extends Board:
 			var x0: float = 28.0 + col * 58.0
 			WorldView.draw_hero(self, x0, y, def, 0.0, false, dir.x, false, 1.0, "", 0.0, Color.WHITE, dir.y)
 			col += 1
-			for ap in [0.30, 0.58, 0.86]:
+			for ap in [0.12, 0.30, 0.52]:
 				var wx: float = 28.0 + col * 58.0
 				WorldView.draw_hero(self, wx, y, def, 0.0, false, dir.x, false, 1.0, "attack", float(ap), Color("#ffe2a8"), dir.y)
 				col += 1
