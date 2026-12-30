@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Build the Godot web export (WebAssembly) into public/ (served at the site root).
 # Usage: godot/build-web.sh [output_dir]   (default: ../public relative to the godot project)
-# The classic JavaScript client stays at public/classic.html (served at /classic).
 set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 OUT_DIR="${1:-$PROJECT_DIR/../public}"
@@ -10,11 +9,6 @@ GODOT_BIN="${GODOT_BIN:-/tmp/godot/Godot_v4.8-stable_linux.x86_64}"
 
 # One shared data file lives at public/shared/data.json; copy it into the Godot project for the build.
 cp "$PROJECT_DIR/../public/shared/data.json" "$PROJECT_DIR/shared/data.json"
-
-# Keep the classic JS client page; the Godot loader takes public/index.html.
-if [ -f "$OUT_DIR/index.html" ] && grep -q 'screen-auth' "$OUT_DIR/index.html"; then
-  cp "$OUT_DIR/index.html" "$OUT_DIR/classic.html"
-fi
 
 TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.8.stable"
 if [ ! -f "$TEMPLATE_DIR/web_nothreads_release.zip" ]; then

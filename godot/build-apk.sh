@@ -31,7 +31,7 @@ fi
 TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.8.stable"
 if [ ! -f "$TEMPLATE_DIR/android_debug.apk" ]; then
   echo "Godot Android templates missing in $TEMPLATE_DIR (need android_debug.apk, android_release.apk, android_source.zip, version.txt)." >&2
-  echo "Re-extract them from Godot_v4.8-stable_export_templates.tpz (see README notes)." >&2
+  echo "Re-extract them from Godot_v4.8-stable_export_templates.tpz." >&2
   exit 1
 fi
 

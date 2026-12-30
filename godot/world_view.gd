@@ -17,8 +17,14 @@ const PX := 1.5
 const PX_FW := 32
 const PX_FH := 65
 const PX_VIEW := {"down": 0, "side": 1, "up": 2}
-const PX_HAND := {"down": Vector2(26.5, 45.5), "side": Vector2(25.5, 45.5), "up": Vector2(3.5, 45.5)}
-const WEAPON_GRIP := {"sword": 0.16, "staff": 0.44, "crook": 0.44, "daggers": 0.5}
+const PX_WALK_FPS := 8.0
+# Resting weapon angle in degrees for each view (0 = straight up, positive = clockwise).
+const REST_ANGLE := {
+	"sword": {"down": 14.0, "side": 20.0, "up": -14.0},
+	"staff": {"down": 7.0, "side": 12.0, "up": -7.0},
+	"crook": {"down": 9.0, "side": 18.0, "up": -9.0},
+	"daggers": {"down": 12.0, "side": 26.0, "up": -12.0},
+}
 const MONSTER_SCALE := {"slime": 1.0, "imp": 1.1, "wolf": 1.25, "bat": 1.1, "warden": 1.0, "hollow_king": 1.15}
 const SIGN_Y := {"Hall": 66.0, "Herbs": 55.0, "Forge": 55.0, "Storage": 53.0, "Inn": 55.0}
 # Which class body each NPC uses (the NPC look comes from data.json).
@@ -652,21 +658,19 @@ static func _atk_angle(frames: Array, ap: float) -> float:
 	return lerpf(a1, a2, e2)
 
 static func _draw_weapon(n: CanvasItem, wtex: Texture2D, wkind: String, wx: float, wy: float, face: float, ang: float, wtier: int, wcol: Color, a: float, sc: float) -> void:
-	var tier_k: float = 1.0 + float(mini(wtier - 1, 4)) * 0.05
+	var tier_k: float = 1.0 + float(mini(wtier - 1, 4)) * 0.04
 	var dw2: float = roundf(float(wtex.get_width()) * PX * sc * tier_k)
 	var dh2: float = roundf(float(wtex.get_height()) * PX * sc * tier_k)
-	var grip: float = float(PxAnim.DATA["grip"].get(wkind, 0.2))
-	var wmod := Color(1, 1, 1, a)
+	var grip: float = float(PxAnim.DATA["grip"].get(wkind, 0.75))
 	var rot: float = ang if face >= 0.0 else -ang
+	# Rare and epic weapons glow in their own colour behind the pixels.
 	if wtier >= 4:
-		var tmix: float = 0.62 if wtier >= 5 else 0.45
-		wmod = Color(1.0 + (wcol.r - 1.0) * tmix, 1.0 + (wcol.g - 1.0) * tmix, 1.0 + (wcol.b - 1.0) * tmix, a)
-		var goff := Vector2(0.0, -dh2 * (1.0 - grip) * 0.55).rotated(rot)
+		var gk: float = 0.75 if wtier >= 5 else 0.55
+		var gpos := Vector2(wx, wy) + Vector2(0.0, -dh2 * grip * 0.72).rotated(rot)
 		for gi in 3:
-			var gr: float = dh2 * 0.55 * (1.0 - float(gi) * 0.3)
-			n.draw_circle(Vector2(wx, wy) + goff, gr, Color(wcol.r, wcol.g, wcol.b, 0.09 * a))
+			n.draw_circle(gpos, dh2 * 0.32 * gk * (1.0 - float(gi) * 0.26), Color(wcol.r, wcol.g, wcol.b, 0.11 * a))
 	n.draw_set_transform(Vector2(wx, wy), rot, Vector2(face, 1.0))
-	n.draw_texture_rect(wtex, Rect2(-dw2 * 0.5, -dh2 * (1.0 - grip), dw2, dh2), false, wmod)
+	n.draw_texture_rect(wtex, Rect2(-dw2 * 0.5, -dh2 * grip, dw2, dh2), false, Color(1, 1, 1, a))
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: float, moving: bool, dx: float, dead: bool, alpha: float, anim_kind: String = "", anim_progress: float = 0.0, anim_col: Color = Color.WHITE, dy: float = 0.0, sx: float = 1.0, sc: float = 1.0) -> void:
@@ -699,88 +703,24 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	if p.is_empty():
 		return
 	var view: int = int(PX_VIEW.get(mode, 0))
+	# Whole-frame pixel animation (see tools/hero_art.mjs): 0 = idle, 1..4 = step left, passing, step right, passing.
+	var frame: int = 0
+	var walk_ph: float = 0.0
+	if walking:
+		walk_ph = t * PX_WALK_FPS + x * 0.013 + y * 0.007
+		frame = 1 + (int(floor(walk_ph)) % 4)
 	var k: float = PX * sc
 	var dw: float = roundf(32.0 * k * sx)
 	var dh: float = roundf(65.0 * k)
 	var ox: float = -roundf(16.0 * k * sx)
 	var oy: float = -roundf(64.0 * k)
-	var body_col := Color(1, 1, 1, a)
-	var hair_col: Color = Color(1, 1, 1, a)
+	var src := Rect2(float(frame * PX_FW), float(view * PX_FH), float(PX_FW), float(PX_FH))
+	# Crisp pixels: the frame is drawn in one piece at the feet, mirrored for a left-facing side view.
+	n.draw_set_transform(Vector2(draw_x, draw_y), 0.0, Vector2(face * sx, 1.0))
+	n.draw_texture_rect_region(p["body"], Rect2(ox, oy, dw, dh), src, Color(1, 1, 1, a))
 	if p["hair"] != null:
 		var hc: Color = p["hair_col"]
-		hair_col = Color(hc.r, hc.g, hc.b, a)
-
-	# Aetherwild-style cut-out motion: the sprite is split at the hip line. The legs
-	# step under the body while the upper body bobs and leans a little. One stride is
-	# two steps; side leg taps alternate with the left and right leg. Feet stay on the
-	# ground line. Idle uses slow breathing, a tiny weight shift and a settle beat.
-	var leg_row: float = 45.0
-	var striding: float = 0.0
-	var bob: float = 0.0
-	var tilt: float = 0.0
-	var scale_y: float = 1.0
-	var shift_l: float = 0.0
-	var shift_r: float = 0.0
-	var lift_l: float = 0.0
-	var lift_r: float = 0.0
-	if walking:
-		var ph: float = t * 14.0 + x * 0.01
-		striding = sin(ph)
-		var lift: float = absf(striding)
-		if mode == "side":
-			# side view: legs swing forward and back; the stepping leg lifts off the ground
-			shift_l = -striding * 2.6
-			shift_r = striding * 2.6
-			lift_l = maxf(0.0, striding) * 2.6
-			lift_r = maxf(0.0, -striding) * 2.6
-			bob = -lift * 1.3
-			tilt = striding * 0.030
-		elif mode == "down":
-			# front view: legs step in place, the body sways side to side
-			shift_l = striding * 0.6
-			shift_r = striding * 0.6
-			lift_l = maxf(0.0, striding) * 2.4
-			lift_r = maxf(0.0, -striding) * 2.4
-			bob = -lift * 1.7
-			tilt = striding * 0.034
-		else:
-			shift_l = striding * 0.6
-			shift_r = striding * 0.6
-			lift_l = maxf(0.0, striding) * 2.2
-			lift_r = maxf(0.0, -striding) * 2.2
-			bob = -lift * 1.6
-			tilt = striding * 0.028
-	else:
-		var breath: float = sin(t * 2.4 + x * 0.013)
-		scale_y = 1.0 + breath * 0.018
-		tilt = sin(t * 1.15 + y * 0.01) * 0.016
-		var beat: float = fmod(t + x * 0.031, 5.5)
-		if beat > 4.75 and beat < 5.35:
-			var u: float = (beat - 4.75) / 0.6
-			scale_y -= absf(sin(u * PI * 2.0)) * (1.0 - u) * 0.03
-
-	# Local space: origin at the feet, mirrored for the left-facing side view, tilted and scaled there.
-	n.draw_set_transform(Vector2(draw_x, draw_y), tilt, Vector2(face * sx, scale_y))
-	var leg_src_h: float = 65.0 - leg_row
-	var leg_dh: float = leg_src_h * k
-	var leg_dy: float = oy + leg_row * k
-	var mid: int = 16
-	var hw_l: float = roundf(float(mid) * k * sx)
-	var hw_r: float = dw - hw_l
-	var col_l := Color(body_col.r, body_col.g, body_col.b, body_col.a)
-	# Legs first (trailing leg then stepping leg), body over the hip line after.
-	if striding >= 0.0:
-		n.draw_texture_rect_region(p["body"], Rect2(ox + shift_l * k, leg_dy - lift_l * k, hw_l, leg_dh), Rect2(float(view * PX_FW), leg_row, float(mid), leg_src_h), col_l)
-		n.draw_texture_rect_region(p["body"], Rect2(ox + hw_l + shift_r * k, leg_dy - lift_r * k, hw_r, leg_dh), Rect2(float(view * PX_FW + mid), leg_row, float(PX_FW - mid), leg_src_h), col_l)
-	else:
-		n.draw_texture_rect_region(p["body"], Rect2(ox + hw_l + shift_r * k, leg_dy - lift_r * k, hw_r, leg_dh), Rect2(float(view * PX_FW + mid), leg_row, float(PX_FW - mid), leg_src_h), col_l)
-		n.draw_texture_rect_region(p["body"], Rect2(ox + shift_l * k, leg_dy - lift_l * k, hw_l, leg_dh), Rect2(float(view * PX_FW), leg_row, float(mid), leg_src_h), col_l)
-	var body_h: float = leg_row * k
-	var body_dst := Rect2(ox, oy + bob * k, dw, body_h)
-	var body_src := Rect2(float(view * PX_FW), 0.0, float(PX_FW), leg_row)
-	n.draw_texture_rect_region(p["body"], body_dst, body_src, body_col)
-	if p["hair"] != null:
-		n.draw_texture_rect_region(p["hair"], body_dst, body_src, hair_col)
+		n.draw_texture_rect_region(p["hair"], Rect2(ox, oy, dw, dh), src, Color(hc.r, hc.g, hc.b, a))
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# weapon and ring in the weapon hand
@@ -794,16 +734,37 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	var wcol: Color = GameData.col(str(weapon_item.get("color", "#dfe6ee")))
 	var ring_id: String = str(equip.get("ring", "")) if equip.get("ring", null) != null else ""
 	var ring_col: Color = GameData.col(str(GameData.ITEMS.get(ring_id, {}).get("color", "#ffe08a")))
-	var hand: Vector2 = PX_HAND.get(mode, Vector2(26.5, 45.5))
-	var wx: float = roundf(draw_x + face * (hand.x - 16.0) * k * sx)
-	var wy: float = roundf(draw_y + (hand.y - 64.0 + bob) * k * scale_y)
+	var rest: float = float(REST_ANGLE.get(wkind, REST_ANGLE["sword"]).get(mode, 12.0))
+	var raise: float = 0.0
+	var wang: float = deg_to_rad(rest)
+	var off_wang: float = deg_to_rad(-rest)
+	if walking:
+		# A small sway that follows the step rhythm.
+		var sway: float = sin(walk_ph * PI * 0.5) * 4.0
+		wang += deg_to_rad(sway)
+		off_wang -= deg_to_rad(sway)
+	if anim_attack:
+		var tbl: Dictionary = PxAnim.DATA["attack"]
+		if tbl.has(wkind):
+			var fr: Array = tbl[wkind][mode]
+			wang = deg_to_rad(_atk_angle(fr, ap))
+			off_wang = deg_to_rad(-_atk_angle(fr, clampf(ap - 0.10, 0.0, 1.0)))
+	elif anim_cast:
+		var up_k: float = sin(ap * PI)
+		raise = 5.0 * up_k
+		wang = deg_to_rad(lerpf(rest, -4.0 if mode != "up" else 4.0, up_k))
+		off_wang = -wang
+	var hand: Array = PxAnim.DATA["hand"].get(mode, [26.5, 46.0])
+	var wx: float = roundf(draw_x + face * (float(hand[0]) - 16.0) * k * sx)
+	var wy: float = roundf(draw_y + (float(hand[1]) - 64.0 - raise) * k)
 	var wtex: Texture2D = _tex("heroes/weapon_" + wkind)
 	if wtex != null:
-		var wang: float = 0.0
-		if anim_attack:
-			var tbl: Dictionary = PxAnim.DATA["attack"]
-			if tbl.has(wkind):
-				wang = deg_to_rad(_atk_angle(tbl[wkind][mode], ap))
+		# The thief carries a second dagger in the other hand in the front and back views.
+		if wkind == "daggers" and PxAnim.DATA["off"].has(mode):
+			var off: Array = PxAnim.DATA["off"][mode]
+			var ox2: float = roundf(draw_x + face * (float(off[0]) - 16.0) * k * sx)
+			var oy2: float = roundf(draw_y + (float(off[1]) - 64.0 - raise * 0.6) * k)
+			_draw_weapon(n, wtex, "daggers", ox2, oy2, face, off_wang, wtier, wcol, a * 0.96, sc)
 		_draw_weapon(n, wtex, wkind, wx, wy, face, wang, wtier, wcol, a, sc)
 		if ring_id != "":
 			var gs: float = PX * sc
