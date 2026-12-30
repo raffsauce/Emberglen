@@ -14,10 +14,11 @@ var st: Dictionary = {}
 var now_ms := 0
 
 const PX := 1.5
-const PX_FW := 32
-const PX_FH := 65
+const PX_FW := 64
+const PX_FH := 128
+const PX_HERO := 0.75
 const PX_VIEW := {"down": 0, "side": 1, "up": 2}
-const PX_WALK_FPS := 13.0
+const PX_WALK_FPS := 19.0
 const PX_WALK_PHASE := Vector2(0.013, 0.007)
 const MONSTER_SCALE := {"slime": 1.0, "imp": 1.1, "wolf": 1.25, "bat": 1.1, "warden": 1.0, "hollow_king": 1.15}
 const SIGN_Y := {"Hall": 66.0, "Herbs": 55.0, "Forge": 55.0, "Storage": 53.0, "Inn": 55.0}
@@ -629,8 +630,8 @@ static func walk_phase(t: float, x: float, y: float) -> float:
 
 static func _draw_weapon(n: CanvasItem, wtex: Texture2D, wkind: String, wx: float, wy: float, face: float, ang: float, wtier: int, wcol: Color, a: float, sc: float) -> void:
 	var tier_k: float = 1.0 + float(mini(wtier - 1, 4)) * 0.04
-	var dw2: float = roundf(float(wtex.get_width()) * PX * sc * tier_k)
-	var dh2: float = roundf(float(wtex.get_height()) * PX * sc * tier_k)
+	var dw2: float = roundf(float(wtex.get_width()) * PX_HERO * sc * tier_k)
+	var dh2: float = roundf(float(wtex.get_height()) * PX_HERO * sc * tier_k)
 	var grip: float = float(PxAnim.DATA["grip"][wkind])
 	var rot: float = ang if face >= 0.0 else -ang
 	# Rare and epic weapons glow in their own colour behind the pixels.
@@ -683,11 +684,11 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 		frame = int(F["attack"]) + step
 	elif anim_cast:
 		frame = int(F["cast"])
-	var k: float = PX * sc
-	var dw: float = roundf(32.0 * k * sx)
-	var dh: float = roundf(65.0 * k)
-	var ox: float = -roundf(16.0 * k * sx)
-	var oy: float = -roundf(64.0 * k)
+	var k: float = PX_HERO * sc
+	var dw: float = roundf(float(PX_FW) * k * sx)
+	var dh: float = roundf(float(PX_FH) * k)
+	var ox: float = -roundf(float(PX_FW) * 0.5 * k * sx)
+	var oy: float = -roundf(float(PX_FH - 1) * k)
 	var src := Rect2(float(frame * PX_FW), float(view * PX_FH), float(PX_FW), float(PX_FH))
 	# Crisp pixels: the frame is drawn in one piece at the feet, mirrored for a left-facing side view.
 	n.draw_set_transform(Vector2(draw_x, draw_y), 0.0, Vector2(face * sx, 1.0))
@@ -712,21 +713,21 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	var hand: Array = PxAnim.DATA["hand"][mode][frame]
 	var wang: float = deg_to_rad(float(PxAnim.DATA["angle"][mode][frame]))
 	var off_wang: float = -wang
-	var wx: float = roundf(draw_x + face * (float(hand[0]) - 16.0) * k * sx)
-	var wy: float = roundf(draw_y + (float(hand[1]) - 64.0) * k)
+	var wx: float = roundf(draw_x + face * (float(hand[0]) - float(PX_FW) * 0.5) * k * sx)
+	var wy: float = roundf(draw_y + (float(hand[1]) - float(PX_FH - 1)) * k)
 	var wtex: Texture2D = _tex("heroes/weapon_" + wkind)
 	if wtex != null:
 		# The thief carries a second dagger in the other hand in the front and back views.
 		if wkind == "daggers" and PxAnim.DATA["off"].has(mode):
 			var off: Array = PxAnim.DATA["off"][mode][frame]
-			var ox2: float = roundf(draw_x + face * (float(off[0]) - 16.0) * k * sx)
-			var oy2: float = roundf(draw_y + (float(off[1]) - 64.0) * k)
+			var ox2: float = roundf(draw_x + face * (float(off[0]) - float(PX_FW) * 0.5) * k * sx)
+			var oy2: float = roundf(draw_y + (float(off[1]) - float(PX_FH - 1)) * k)
 			_draw_weapon(n, wtex, wkind, ox2, oy2, face, off_wang, wtier, wcol, a * 0.96, sc)
 		_draw_weapon(n, wtex, wkind, wx, wy, face, wang, wtier, wcol, a, sc)
 		if ring_id != "":
-			var gs: float = PX * sc
-			n.draw_rect(Rect2(wx + face * 2.2 * sc - gs, wy - 2.2 * sc - gs, gs * 2.0, gs * 2.0), Color(ring_col.r, ring_col.g, ring_col.b, a))
-			n.draw_rect(Rect2(wx + face * 2.2 * sc - gs, wy - 2.2 * sc - gs, gs, gs), Color(1, 1, 1, 0.85 * a))
+			var gs: float = 0.9 * sc
+			n.draw_rect(Rect2(wx + face * 1.5 * sc - gs, wy - 1.5 * sc - gs, gs * 2.0, gs * 2.0), Color(ring_col.r, ring_col.g, ring_col.b, a))
+			n.draw_rect(Rect2(wx + face * 1.5 * sc - gs, wy - 1.5 * sc - gs, gs, gs), Color(1, 1, 1, 0.85 * a))
 
 	if anim_kind == "cast" and ap < 1.0:
 		_oval(n, x, y - 4.0, 28.0 + 22.0 * ap, 13.0 + 10.0 * ap, Color(anim_col.r, anim_col.g, anim_col.b, 0.34 * (1.0 - ap)))

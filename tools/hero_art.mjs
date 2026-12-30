@@ -1,12 +1,12 @@
-// Builds the hero sheets, pixel weapons and the pose manifest for Emberglen.
-// Heroes are drawn by the small pixel rig in tools/rig/: 3 views (down, side, up)
-// x 10 frames of 32x65: 0 idle, 1-4 walk, 5-8 attack (windup, swing, strike, recover), 9 cast.
-// Output: godot/assets/px/heroes/<name>.png (320x195) and godot/px_anim.gd.
+// Builds the hero sheets, painted weapons and the pose manifest for Emberglen.
+// Heroes are drawn by the painted rig in tools/rig/: 3 views (down, side, up)
+// x 10 frames of 64x128: 0 idle, 1-4 walk, 5-8 attack (windup, swing, strike, recover), 9 cast.
+// Output: godot/assets/px/heroes/<name>.png (640x384) and godot/px_anim.gd.
 // Run: node tools/hero_art.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { encodePNG, FW, FH, isOp } from './rig/pixels.mjs';
+import { encodePNG, FW, FH } from './rig/paint.mjs';
 import { buildWeapons } from './rig/weapons.mjs';
 import { buildBodySheets, buildHairSheets, buildManifest } from './rig/hero.mjs';
 import { FRAMES, NFRAMES, POSES, VIEW_NAMES } from './rig/outfits.mjs';
@@ -16,6 +16,11 @@ const OUT = path.join(ROOT, 'godot', 'assets', 'px', 'heroes');
 const problems = [];
 
 // ---- build and check everything before writing any file -------------------
+function opaque(fr, x, y) {
+  if (x < 0 || y < 0 || x >= FW || y >= FH) return 0;
+  return fr.data[(y * FW + x) * 4 + 3];
+}
+
 function checkSheet(s, isHair) {
   const m = s.img.data, tag0 = s.name;
   for (let v = 0; v < 3; v++) for (let f = 0; f < NFRAMES; f++) {
@@ -25,15 +30,18 @@ function checkSheet(s, isHair) {
       if (m[((v * FH + y) * s.img.w + f * FW + x) * 4 + 3] < 128) continue;
       n++; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
     }
-    if (n < (isHair ? 80 : 250)) problems.push(tag + ' is almost empty (' + n + ' px)');
+    if (n < (isHair ? 300 : 1500)) problems.push(tag + ' is almost empty (' + n + ' px)');
     if (minX < 1 || maxX > FW - 2 || minY < 1) problems.push(tag + ' touches the frame edge (' + minX + '..' + maxX + ', ' + minY + '..' + maxY + ')');
-    if (isHair) { if (maxY > 50) problems.push(tag + ' reaches too low (' + maxY + ')'); continue; }
+    if (isHair) { if (maxY > 64) problems.push(tag + ' reaches too low (' + maxY + ')'); continue; }
     if (maxY !== FH - 1) problems.push(tag + ' feet are not on the ground row (' + maxY + ')');
     // Every hand anchor must sit on the drawn hand of that frame.
     const P = POSES[VIEW_NAMES[v]][FRAMES[f]];
     const hands = VIEW_NAMES[v] === 'side' ? [P.m] : [P.m, P.o];
     for (const h of hands) {
-      if (!isOp(s.frames[v][f], Math.round(h[0]), Math.round(h[1]))) problems.push(tag + ' hand anchor ' + h + ' is not on the hand');
+      const hx = Math.round(h[0]), hy = Math.round(h[1]);
+      let best = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) best = Math.max(best, opaque(s.frames[v][f], hx + dx, hy + dy));
+      if (best < 160) problems.push(tag + ' hand anchor ' + h + ' is not on the hand');
     }
   }
 }
@@ -48,8 +56,8 @@ for (const [k, w] of Object.entries(weapons)) {
   if (!(w.grip > 0.6 && w.grip < 0.9)) problems.push('weapon ' + k + ' grip ' + w.grip.toFixed(3) + ' is outside 0.6..0.9');
   let n = 0;
   for (let i = 3; i < w.img.data.length; i += 4) if (w.img.data[i] > 128) n++;
-  if (n < 60) problems.push('weapon ' + k + ' is almost empty (' + n + ' px)');
-  if (w.img.w > 20 || w.img.h > 46) problems.push('weapon ' + k + ' is too big (' + w.img.w + 'x' + w.img.h + ')');
+  if (n < 300) problems.push('weapon ' + k + ' is almost empty (' + n + ' px)');
+  if (w.img.w > 42 || w.img.h > 96) problems.push('weapon ' + k + ' is too big (' + w.img.w + 'x' + w.img.h + ')');
 }
 
 if (problems.length > 0) {

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Renders the hero walk frames, attack frames and cast frame for an art check (needs a display, not --headless).
 ## Run: godot --path godot -s res://tests/art_preview.gd -- --out=C:/tmp/emberglen_art
-## Writes walk_a.png, walk_b.png, attack_a.png and attack_b.png (1800x600 each).
+## Writes walk_a.png, walk_b.png, attack_a.png and attack_b.png (2400x600 each).
 
 var out_dir := "user://art"
 var board: Node2D
@@ -50,11 +50,11 @@ class Board extends Node2D:
 		return (float(k) + 0.5 + 400.0 - (x * WorldView.PX_WALK_PHASE.x + y * WorldView.PX_WALK_PHASE.y)) / WorldView.PX_WALK_FPS
 
 	func _draw() -> void:
-		draw_rect(Rect2(0, 0, 900, 300), Color("#5f9a55"))
-		draw_rect(Rect2(0, 0, 900, 14), Color("#3d6b3f"))
+		draw_rect(Rect2(0, 0, 1200, 300), Color("#5f9a55"))
+		draw_rect(Rect2(0, 0, 1200, 14), Color("#3d6b3f"))
 		for i in _rows().size():
 			var y: float = 122.0 + i * 150.0
-			draw_line(Vector2(0, y + 4), Vector2(900, y + 4), Color(0, 0, 0, 0.16), 1.0)
+			draw_line(Vector2(0, y + 4), Vector2(1200, y + 4), Color(0, 0, 0, 0.16), 1.0)
 			_row(i, y)
 
 	func _rows() -> Array:
@@ -128,7 +128,7 @@ func _save(name_text: String) -> void:
 
 func _run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	root.size = Vector2i(1800, 600)
+	root.size = Vector2i(2400, 600)
 	var jobs: Array = [
 		["walk_a", "walk", ["warrior", "mage"], ["", ""]],
 		["walk_b", "walk", ["thief", "priest"], ["", ""]],

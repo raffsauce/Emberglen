@@ -1,136 +1,165 @@
-// Colours, outfits and per-frame pose tables for the hero rig.
+// Colours, outfits and per-frame pose tables for the painted hero rig.
+// Frame: 64x128 art px, feet at row 127, body centre x = 32.
 // Frames per view: 0 idle, 1-4 walk (contact, passing, contact, passing),
 // 5-8 attack (windup, swing, strike, recover), 9 cast.
-
-export const OUT = [26, 18, 30];
-export const SKIN = [246, 206, 168];
-export const SKIN_SH = [212, 152, 116];
-export const EYE = [40, 28, 44];
-export const WHITE = [255, 255, 255];
-export const MOUTH = [156, 82, 70];
-export const BLUSH = [240, 160, 140];
-// Hair sheets are drawn in grey values and tinted with the hair colour in game
-// (modulate multiplies, so white becomes the hair colour and the dark rim stays dark).
-export const HAIR = { hi: [255, 255, 255], bd: [200, 200, 200], sh: [136, 136, 136], out: [22, 16, 26] };
+// The hero is right handed: facing the camera the weapon hand is on screen left,
+// facing away it is on screen right, and in the side view it is the near hand.
 
 export const FRAMES = ['idle', 'walk0', 'walk1', 'walk2', 'walk3', 'atk0', 'atk1', 'atk2', 'atk3', 'cast'];
 export const NFRAMES = FRAMES.length;
 
-// ------------------------------------------------------------------ outfits
+export const OUT = [46, 28, 40];
+export const SKIN = { light: [253, 224, 196], base: [240, 196, 160], dark: [198, 140, 110], deep: [152, 96, 80] };
+export const SKIN_INK = [112, 66, 58];
+export const EYE_COL = { warrior: [178, 106, 44], mage: [80, 110, 198], thief: [62, 138, 86], priest: [72, 138, 166], armor: [120, 104, 88] };
+export const EYE_DARK = [42, 26, 36];
+export const WHITE = [252, 250, 246];
+export const MOUTH = [186, 96, 88];
+export const BLUSH = [240, 150, 130];
+// Hair sheets are drawn in grey values and tinted with the hair colour in game.
+export const HAIR = { hi: [255, 255, 255], light: [236, 236, 236], base: [204, 204, 204], dark: [146, 146, 146], deep: [110, 110, 110], ink: [26, 20, 30] };
 
-const robeSkirt = (to, flare = 4.2) => ({ to, flare, hemTrim: true });
-
-const BASE = {
-  cloth2: null, trim: [246, 206, 110], trimDark: [188, 130, 52], belt: null, sash: null,
-  sleeves: null, vestTo: 0, skirt: null, plate: false, pads: false, quilt: false,
-  buttons: false, stole: false, furCollar: null, scarf: null, tabard: null, tabardTo: 0,
-};
+const T = (light, base, dark) => ({ light, base, dark });
 
 export const OUTFITS = {
-  // --- classes -------------------------------------------------------------
+  // ---- classes ----------------------------------------------------------
   warrior: {
-    ...BASE, cloth: [198, 72, 58], sleeves: [198, 72, 58], belt: [92, 58, 38], buckle: true,
-    pants: [92, 62, 46], boots: [128, 82, 50], skirt: { to: 47, flare: 1.0 },
-    vneck: true, cuffs: [246, 206, 110],
+    cloth: T([230, 100, 78], [190, 60, 50], [124, 32, 38]), trim: T([255, 228, 146], [226, 172, 72], [150, 98, 44]),
+    sleeves: T([230, 100, 78], [190, 60, 50], [124, 32, 38]), belt: T([156, 104, 64], [112, 70, 44], [64, 38, 28]),
+    pants: T([128, 92, 68], [94, 64, 48], [58, 38, 30]), boots: T([178, 118, 74], [136, 86, 52], [78, 46, 34]),
+    ink: [62, 28, 36], kind: 'tunic', hem: 87, cuffs: T([255, 228, 146], [226, 172, 72], [150, 98, 44]),
+    collar: 'v', padL: true,
   },
   mage: {
-    ...BASE, cloth: [74, 104, 204], sleeves: [74, 104, 204], sash: [236, 196, 104],
-    pants: [64, 54, 92], boots: [82, 64, 104], skirt: robeSkirt(56, 4.2),
-    collarBand: [104, 134, 230], cuffs: [236, 196, 104],
+    cloth: T([124, 158, 250], [72, 106, 212], [42, 60, 140]), trim: T([255, 228, 146], [228, 176, 78], [150, 98, 44]),
+    sleeves: T([124, 158, 250], [72, 106, 212], [42, 60, 140]), cloth2: T([246, 238, 220], [220, 208, 182], [160, 146, 124]),
+    sash: T([255, 232, 156], [228, 180, 86], [152, 100, 46]),
+    pants: T([90, 84, 130], [64, 58, 100], [40, 36, 68]), boots: T([126, 116, 168], [88, 78, 130], [50, 44, 86]),
+    ink: [30, 32, 74], kind: 'robe', hem: 121.5, flare: 11.5, collar: 'v', stole: false, cuffs: T([255, 228, 146], [228, 176, 78], [150, 98, 44]),
   },
   thief: {
-    ...BASE, cloth: [56, 126, 78], cloth2: [64, 64, 82], sleeves: [64, 64, 82],
-    belt: [72, 50, 36], buckle: true, trim: [200, 208, 222], trimDark: [128, 138, 158],
-    pants: [98, 68, 48], boots: [96, 60, 40], vestTo: 43, scarf: [206, 72, 64],
+    cloth: T([104, 172, 116], [52, 116, 74], [26, 70, 50]), trim: T([214, 224, 236], [156, 168, 190], [94, 106, 132]),
+    sleeves: T([98, 96, 120], [62, 60, 82], [36, 34, 52]), cloth2: T([98, 96, 120], [62, 60, 82], [36, 34, 52]),
+    belt: T([156, 104, 64], [110, 68, 42], [62, 38, 28]), scarf: T([246, 108, 94], [206, 72, 64], [132, 36, 42]),
+    pants: T([126, 92, 68], [92, 64, 48], [56, 38, 30]), boots: T([172, 114, 72], [126, 80, 50], [72, 44, 32]),
+    ink: [30, 46, 40], kind: 'vest', vestTo: 80, collar: 'scarf', buttons: false,
   },
   priest: {
-    ...BASE, cloth: [232, 224, 204], cloth2: [72, 108, 190], sleeves: [232, 224, 204], sash: [72, 108, 190],
-    pants: [86, 66, 52], boots: [122, 82, 52], skirt: robeSkirt(58, 4.6),
-    stole: true, collarBand: [72, 108, 190], cuffs: [230, 186, 86],
+    cloth: T([255, 250, 236], [228, 218, 196], [168, 156, 138]), trim: T([255, 228, 146], [226, 172, 72], [150, 98, 44]),
+    sleeves: T([255, 250, 236], [228, 218, 196], [168, 156, 138]), cloth2: T([132, 164, 232], [76, 110, 192], [46, 68, 134]),
+    sash: T([132, 164, 232], [76, 110, 192], [46, 68, 134]),
+    pants: T([126, 104, 82], [88, 68, 54], [54, 40, 34]), boots: T([168, 116, 78], [122, 80, 52], [72, 46, 34]),
+    ink: [84, 62, 50], kind: 'robe', hem: 122, flare: 11.8, collar: 'v', stole: true, cuffs: T([255, 228, 146], [226, 172, 72], [150, 98, 44]),
   },
-  // --- armour (replaces the whole class outfit) ---------------------------
+  // ---- armour (replaces the whole class outfit) -------------------------
   armor_leather: {
-    ...BASE, cloth: [156, 106, 64], cloth2: [210, 192, 158], sleeves: [210, 192, 158],
-    belt: [78, 50, 34], buckle: true, trim: [220, 190, 130], trimDark: [132, 94, 56],
-    pants: [92, 66, 46], boots: [112, 72, 44], vestTo: 43, skirt: { to: 46, flare: 0.8 },
+    cloth: T([214, 156, 100], [160, 106, 66], [92, 56, 38]), cloth2: T([246, 234, 214], [218, 200, 170], [158, 140, 116]),
+    sleeves: T([246, 234, 214], [218, 200, 170], [158, 140, 116]), trim: T([236, 202, 136], [196, 154, 86], [120, 84, 44]),
+    belt: T([150, 100, 62], [104, 64, 40], [58, 36, 26]), pants: T([126, 92, 68], [92, 64, 48], [56, 38, 30]),
+    boots: T([170, 114, 72], [126, 80, 50], [72, 44, 32]), ink: [58, 34, 30], kind: 'vest', vestTo: 80, collar: 'v', laces: true,
   },
   armor_fur: {
-    ...BASE, cloth: [134, 102, 72], sleeves: [134, 102, 72], belt: [72, 48, 34],
-    trim: [212, 190, 150], trimDark: [150, 124, 90], furCollar: [224, 208, 176],
-    pants: [86, 62, 48], boots: [104, 66, 42], skirt: { to: 47, flare: 1.4 },
+    cloth: T([180, 144, 108], [126, 94, 68], [74, 52, 40]), cloth2: T([180, 144, 108], [126, 94, 68], [74, 52, 40]),
+    sleeves: T([180, 144, 108], [126, 94, 68], [74, 52, 40]), trim: T([236, 214, 176], [196, 170, 134], [122, 100, 76]),
+    fur: T([250, 238, 212], [214, 196, 166], [150, 130, 106]), belt: T([140, 94, 60], [98, 62, 40], [56, 36, 26]),
+    pants: T([116, 86, 66], [84, 58, 46], [52, 36, 30]), boots: T([160, 108, 70], [118, 76, 48], [68, 42, 32]),
+    ink: [52, 34, 30], kind: 'tunic', hem: 87, collar: 'fur',
   },
   armor_padded: {
-    ...BASE, cloth: [158, 140, 88], sleeves: [158, 140, 88], belt: [84, 58, 40],
-    trim: [112, 96, 58], trimDark: [84, 72, 44], quilt: true,
-    pants: [88, 64, 48], boots: [116, 76, 46], skirt: { to: 46, flare: 0.8 },
+    cloth: T([208, 188, 122], [160, 140, 86], [100, 84, 52]), sleeves: T([208, 188, 122], [160, 140, 86], [100, 84, 52]),
+    trim: T([128, 112, 70], [94, 80, 48], [60, 50, 32]), belt: T([136, 92, 60], [94, 60, 40], [54, 36, 26]),
+    pants: T([120, 88, 66], [88, 62, 48], [54, 38, 30]), boots: T([164, 110, 72], [120, 78, 50], [70, 44, 32]),
+    ink: [56, 44, 32], kind: 'tunic', hem: 87, quilt: true, collar: 'v',
   },
   armor_plate: {
-    ...BASE, cloth: [174, 188, 206], sleeves: [174, 188, 206], plate: true, pads: true,
-    belt: [72, 54, 46], trim: [246, 206, 110], trimDark: [188, 130, 52],
-    pants: [96, 88, 92], boots: [134, 144, 160], skirt: { to: 46, flare: 0.6 },
-    tabard: [178, 62, 56], tabardTo: 51,
+    cloth: T([250, 252, 255], [190, 200, 218], [112, 126, 154]), trim: T([255, 228, 146], [228, 176, 78], [150, 98, 44]),
+    sleeves: T([236, 240, 250], [168, 180, 204], [96, 110, 140]), plate: true, pads: true,
+    belt: T([140, 100, 66], [96, 64, 42], [56, 36, 28]), tabard: T([230, 96, 82], [182, 58, 52], [118, 32, 38]),
+    pants: T([150, 150, 164], [108, 110, 128], [66, 68, 88]), boots: T([236, 242, 252], [164, 176, 200], [92, 106, 136]),
+    ink: [46, 44, 62], kind: 'tunic', hem: 87, collar: 'plate', tassets: true,
   },
   armor_jerkin: {
-    ...BASE, cloth: [78, 76, 142], cloth2: [58, 54, 90], sleeves: [78, 76, 142],
-    belt: [58, 44, 40], buckle: true, trim: [202, 212, 230], trimDark: [122, 130, 160],
-    pants: [62, 58, 84], boots: [72, 60, 84], vestTo: 42, buttons: true, skirt: { to: 47, flare: 0.8 },
+    cloth: T([140, 136, 222], [86, 82, 166], [46, 44, 102]), cloth2: T([84, 80, 128], [56, 52, 90], [32, 30, 56]),
+    sleeves: T([140, 136, 222], [86, 82, 166], [46, 44, 102]), trim: T([234, 240, 250], [166, 178, 200], [96, 106, 134]),
+    belt: T([120, 84, 60], [80, 54, 40], [46, 30, 26]), pants: T([104, 92, 128], [74, 64, 96], [44, 38, 62]),
+    boots: T([120, 106, 142], [84, 72, 106], [48, 40, 68]), ink: [30, 28, 62], kind: 'vest', vestTo: 79, collar: 'v', buttons: true,
   },
   armor_robe: {
-    ...BASE, cloth: [112, 82, 176], sleeves: [112, 82, 176], sash: [246, 206, 110],
-    pants: [72, 58, 98], boots: [78, 62, 100], skirt: robeSkirt(57, 4.4),
-    collarBand: [144, 112, 210], cuffs: [246, 206, 110],
+    cloth: T([184, 150, 246], [112, 82, 186], [64, 44, 120]), cloth2: T([250, 236, 250], [228, 208, 232], [166, 146, 176]),
+    sleeves: T([184, 150, 246], [112, 82, 186], [64, 44, 120]), trim: T([255, 228, 146], [228, 176, 78], [150, 98, 44]),
+    sash: T([255, 232, 156], [228, 180, 86], [152, 100, 46]),
+    pants: T([96, 84, 130], [68, 58, 98], [40, 34, 66]), boots: T([134, 116, 166], [96, 80, 128], [54, 44, 84]),
+    ink: [40, 28, 76], kind: 'robe', hem: 122, flare: 11.8, collar: 'v', cuffs: T([255, 228, 146], [228, 176, 78], [150, 98, 44]),
   },
 };
 
 // ------------------------------------------------------------------ poses
-// Legs: [knee, foot]. Front views use L/R (screen left/right); side uses near/far (camera side).
+// Legs: { knee, ankle, toe }. Front views use L/R (screen left/right); side uses near/far.
 // m = weapon hand, o = off hand (side: f = far hand), a = weapon angle in degrees (0 = up, + = clockwise).
+export const HIPF = { L: [27.4, 82], R: [36.6, 82] };
+export const HIPS = { near: [32.8, 82], far: [30.2, 82] };
+export const SHOULDER_F = { L: [21.4, 49], R: [42.6, 49] };
+export const SHOULDER_S = { near: [35.2, 49], far: [29.6, 49] };
+export const HEAD = { x: 32, y: 26 }; // head centre in the front/back views
+export const HEAD_S = { x: 32.6, y: 26 }; // head centre in the side view
 
-const HIPF_L = [12.3, 46], HIPF_R = [19.7, 46];
-export const HIPF = { L: HIPF_L, R: HIPF_R };
-export const HIPS = { near: [15.8, 46], far: [13.6, 46] };
-export const SHOULDER_F = { L: [8.4, 30.6], R: [23.0, 30.6] };
-export const SHOULDER_S = { near: [18.8, 30.6], far: [12.4, 30.6] };
-
-const iL = [[12.3, 54.6], [12.3, 62.2]], iR = [[19.7, 54.6], [19.7, 62.2]];
+const legF = (x, kx, ky, ax, ay, tx, ty) => ({ knee: [kx ?? x, ky ?? 103], ankle: [ax ?? x, ay ?? 121.5], toe: [tx ?? x + 0.5, ty ?? 125.3] });
+const iL = legF(27.4), iR = legF(36.6, 36.6, 103, 36.6, 121.5, 36.1, 125.3);
+const iNear = { knee: [33.2, 103], ankle: [33.0, 121.5], toe: [37.4, 125.0] };
+const iFar = { knee: [30.6, 103], ankle: [30.0, 121.5], toe: [33.4, 124.9] };
+const lFwd = legF(27.4, 27.4, 104, 27.4, 122.4, 27.0, 126.0);
+const lUp = { knee: [27.1, 101.5], ankle: [27.4, 114.5], toe: [27.9, 117.0] };
+const lPass = { knee: [27.9, 103], ankle: [28.2, 121.0], toe: [27.8, 124.8] };
+const rFwd = legF(36.6, 36.6, 104, 36.6, 122.4, 37.0, 126.0);
+const rUp = { knee: [36.9, 101.5], ankle: [36.6, 114.5], toe: [36.1, 117.0] };
+const rPass = { knee: [36.2, 103], ankle: [35.8, 121.0], toe: [36.2, 124.8] };
 
 const down = {
-  idle:  { bob: 0, lean: 0, hem: 0, L: iL, R: iR, m: [24.6, 42.6], o: [7.4, 42.6], a: 12 },
-  walk0: { bob: 1, lean: 0, hem: -0.8, L: [[12.3, 54.9], [12.3, 62.8]], R: [[19.2, 54.0], [17.7, 59.0]], m: [24.6, 43.6], o: [7.4, 41.6], a: 18 },
-  walk1: { bob: -1, lean: 0, hem: 0, L: [[12.6, 54.6], [12.8, 62.2]], R: [[19.4, 54.6], [19.2, 62.2]], m: [24.6, 42.1], o: [7.4, 42.1], a: 12 },
-  walk2: { bob: 1, lean: 0, hem: 0.8, L: [[12.8, 54.0], [14.3, 59.0]], R: [[19.7, 54.9], [19.7, 62.8]], m: [24.6, 41.6], o: [7.4, 43.6], a: 6 },
-  walk3: { bob: -1, lean: 0, hem: 0, L: [[12.6, 54.6], [12.8, 62.2]], R: [[19.4, 54.6], [19.2, 62.2]], m: [24.6, 42.1], o: [7.4, 42.1], a: 12 },
-  atk0:  { bob: 1, lean: 0, hem: 0, L: iL, R: iR, m: [25.6, 29.2], o: [7.0, 40.0], a: 2 },
-  atk1:  { bob: -1, lean: 0, hem: 0, L: iL, R: iR, m: [26.8, 29.2], o: [6.8, 42.0], a: 48 },
-  atk2:  { bob: 1, lean: 0, hem: -0.8, L: [[12.3, 54.9], [12.3, 62.8]], R: [[19.2, 54.2], [18.0, 59.4]], m: [25.0, 38.0], o: [6.6, 41.0], a: 112 },
-  atk3:  { bob: 0, lean: 0, hem: 0, L: iL, R: iR, m: [24.6, 42.2], o: [7.4, 42.6], a: 68 },
-  cast:  { bob: -1, lean: 0, hem: 0, L: iL, R: iR, m: [24.8, 24.4], o: [7.0, 38.4], a: -6 },
+  idle: { bob: 0, lean: 0, hem: 0, L: iL, R: iR, m: [19.6, 85.0], o: [44.4, 85.0], a: -10 },
+  walk0: { bob: 2, lean: 0, hem: -1.5, L: lFwd, R: rUp, m: [19.6, 83.0], o: [44.4, 87.0], a: -16 },
+  walk1: { bob: -2, lean: 0, hem: 0, L: lPass, R: rPass, m: [19.6, 84.5], o: [44.4, 84.5], a: -10 },
+  walk2: { bob: 2, lean: 0, hem: 1.5, L: lUp, R: rFwd, m: [19.6, 87.0], o: [44.4, 83.0], a: -4 },
+  walk3: { bob: -2, lean: 0, hem: 0, L: lPass, R: rPass, m: [19.6, 84.5], o: [44.4, 84.5], a: -10 },
+  atk0: { bob: 1.5, lean: 0, hem: 0, L: iL, R: iR, m: [20.2, 44.5], o: [45.4, 78.0], a: -6 },
+  atk1: { bob: -1.5, lean: 0, hem: 0, L: iL, R: iR, m: [15.0, 43.0], o: [46.4, 82.0], a: -52 },
+  atk2: { bob: 1.5, lean: 0, hem: -1.5, L: lFwd, R: rUp, m: [20.6, 68.0], o: [45.0, 76.0], a: -112 },
+  atk3: { bob: 0, lean: 0, hem: 0, L: iL, R: iR, m: [19.8, 81.0], o: [44.4, 85.0], a: -64 },
+  cast: { bob: -2, lean: 0, hem: 0, L: iL, R: iR, m: [19.0, 36.0], o: [43.2, 74.0], a: 2 },
 };
 
 const up = {
-  idle:  { bob: 0, lean: 0, hem: 0, L: iL, R: iR, m: [7.4, 42.6], o: [24.6, 42.6], a: -12 },
-  walk0: { bob: 1, lean: 0, hem: 0.8, L: [[12.3, 54.9], [12.3, 62.8]], R: [[19.2, 54.0], [17.7, 59.0]], m: [7.4, 43.6], o: [24.6, 41.6], a: -18 },
-  walk1: { bob: -1, lean: 0, hem: 0, L: [[12.6, 54.6], [12.8, 62.2]], R: [[19.4, 54.6], [19.2, 62.2]], m: [7.4, 42.1], o: [24.6, 42.1], a: -12 },
-  walk2: { bob: 1, lean: 0, hem: -0.8, L: [[12.8, 54.0], [14.3, 59.0]], R: [[19.7, 54.9], [19.7, 62.8]], m: [7.4, 41.6], o: [24.6, 43.6], a: -6 },
-  walk3: { bob: -1, lean: 0, hem: 0, L: [[12.6, 54.6], [12.8, 62.2]], R: [[19.4, 54.6], [19.2, 62.2]], m: [7.4, 42.1], o: [24.6, 42.1], a: -12 },
-  atk0:  { bob: 1, lean: 0, hem: 0, L: iL, R: iR, m: [6.4, 29.2], o: [25.0, 40.0], a: -2 },
-  atk1:  { bob: -1, lean: 0, hem: 0, L: iL, R: iR, m: [5.2, 29.2], o: [25.2, 42.0], a: -50 },
-  atk2:  { bob: 1, lean: 0, hem: 0.8, L: [[12.8, 54.2], [14.0, 59.4]], R: [[19.7, 54.9], [19.7, 62.8]], m: [7.0, 38.0], o: [25.4, 41.0], a: -112 },
-  atk3:  { bob: 0, lean: 0, hem: 0, L: iL, R: iR, m: [7.4, 42.2], o: [24.6, 42.6], a: -68 },
-  cast:  { bob: -1, lean: 0, hem: 0, L: iL, R: iR, m: [6.8, 24.4], o: [25.0, 38.4], a: 6 },
+  idle: { bob: 0, lean: 0, hem: 0, L: iL, R: iR, m: [44.4, 85.0], o: [19.6, 85.0], a: 10 },
+  walk0: { bob: 2, lean: 0, hem: 1.5, L: lFwd, R: rUp, m: [44.4, 87.0], o: [19.6, 83.0], a: 16 },
+  walk1: { bob: -2, lean: 0, hem: 0, L: lPass, R: rPass, m: [44.4, 84.5], o: [19.6, 84.5], a: 10 },
+  walk2: { bob: 2, lean: 0, hem: -1.5, L: lUp, R: rFwd, m: [44.4, 83.0], o: [19.6, 87.0], a: 4 },
+  walk3: { bob: -2, lean: 0, hem: 0, L: lPass, R: rPass, m: [44.4, 84.5], o: [19.6, 84.5], a: 10 },
+  atk0: { bob: 1.5, lean: 0, hem: 0, L: iL, R: iR, m: [43.8, 44.5], o: [18.6, 78.0], a: 6 },
+  atk1: { bob: -1.5, lean: 0, hem: 0, L: iL, R: iR, m: [49.0, 43.0], o: [17.6, 82.0], a: 52 },
+  atk2: { bob: 1.5, lean: 0, hem: 1.5, L: lUp, R: rFwd, m: [43.4, 68.0], o: [19.0, 76.0], a: 112 },
+  atk3: { bob: 0, lean: 0, hem: 0, L: iL, R: iR, m: [44.2, 81.0], o: [19.6, 85.0], a: 64 },
+  cast: { bob: -2, lean: 0, hem: 0, L: iL, R: iR, m: [45.0, 36.0], o: [21.0, 74.0], a: -2 },
 };
 
+const sFwdNear = { knee: [39.5, 103.5], ankle: [43.6, 121.0], toe: [47.4, 123.6] };
+const sBackNear = { knee: [26.6, 104.5], ankle: [22.6, 121.5], toe: [24.6, 124.6] };
+const sFwdFar = { knee: [39.3, 103.5], ankle: [43.2, 121.0], toe: [47.0, 123.8] };
+const sBackFar = { knee: [26.8, 104.5], ankle: [22.8, 121.5], toe: [24.8, 124.7] };
+const sPassNear = { knee: [33.8, 103], ankle: [33.4, 121.0], toe: [37.2, 124.7] };
+const sPassFar = { knee: [31.4, 103], ankle: [31.0, 121.0], toe: [34.6, 124.8] };
+const sLiftFar = { knee: [35.6, 102.0], ankle: [38.2, 113.0], toe: [41.2, 115.4] };
+const sLiftNear = { knee: [35.2, 102.0], ankle: [37.6, 113.4], toe: [40.4, 115.8] };
+
 const side = {
-  idle:  { bob: 0, lean: 0, hem: 0, near: [[15.4, 54.6], [15.4, 62.2]], far: [[13.6, 54.6], [13.0, 62.2]], m: [18.8, 42.6], f: [12.2, 42.2], a: 16 },
-  walk0: { bob: 1, lean: 1, hem: -0.6, near: [[19.6, 54.8], [22.6, 62.0]], far: [[10.4, 54.6], [7.8, 62.0]], m: [16.6, 42.8], f: [19.8, 40.2], a: 8 },
-  walk1: { bob: -1, lean: 0, hem: 0, near: [[16.6, 54.6], [16.2, 62.2]], far: [[17.6, 54.2], [19.6, 59.2]], m: [18.2, 41.8], f: [16.2, 41.2], a: 14 },
-  walk2: { bob: 1, lean: 1, hem: 0.6, near: [[10.6, 54.6], [8.0, 62.0]], far: [[19.6, 54.8], [22.6, 62.0]], m: [20.8, 42.8], f: [11.4, 40.2], a: 22 },
-  walk3: { bob: -1, lean: 0, hem: 0, near: [[16.2, 54.2], [18.6, 59.4]], far: [[14.6, 54.6], [14.2, 62.2]], m: [18.6, 41.8], f: [14.2, 41.2], a: 14 },
-  atk0:  { bob: 0, lean: -1, hem: 0, near: [[11.6, 54.6], [9.0, 62.0]], far: [[18.6, 54.8], [21.6, 62.0]], m: [10.4, 29.2], f: [20.2, 37.2], a: -75 },
-  atk1:  { bob: -1, lean: 0, hem: 0, near: [[15.4, 54.6], [15.0, 62.2]], far: [[13.8, 54.6], [12.8, 62.2]], m: [15.6, 25.6], f: [19.2, 37.6], a: 12 },
-  atk2:  { bob: 1, lean: 1, hem: 0.6, near: [[19.6, 54.8], [22.6, 62.0]], far: [[10.6, 54.6], [8.0, 62.0]], m: [22.2, 36.2], f: [11.2, 39.2], a: 110 },
-  atk3:  { bob: 0, lean: 0, hem: 0, near: [[19.2, 54.6], [21.8, 62.2]], far: [[11.2, 54.6], [9.2, 62.2]], m: [21.6, 41.0], f: [12.0, 41.0], a: 62 },
-  cast:  { bob: -1, lean: 0, hem: 0, near: [[15.8, 54.6], [15.8, 62.2]], far: [[13.8, 54.6], [13.4, 62.2]], m: [23.0, 21.4], f: [11.2, 39.0], a: 6 },
+  idle: { bob: 0, lean: 0, hem: 0, near: iNear, far: iFar, m: [36.0, 85.0], f: [28.8, 84.0], a: 14 },
+  walk0: { bob: 2, lean: 1.0, hem: -1.2, near: sFwdNear, far: sBackFar, m: [33.6, 85.5], f: [38.0, 82.0], a: 6 },
+  walk1: { bob: -2, lean: 0, hem: 0, near: sPassNear, far: sLiftFar, m: [35.6, 84.0], f: [32.4, 83.0], a: 12 },
+  walk2: { bob: 2, lean: 1.0, hem: 1.2, near: sBackNear, far: sFwdFar, m: [39.8, 85.5], f: [26.8, 82.0], a: 22 },
+  walk3: { bob: -2, lean: 0, hem: 0, near: sLiftNear, far: sPassFar, m: [36.0, 84.0], f: [31.0, 83.0], a: 12 },
+  atk0: { bob: 0, lean: -1.0, hem: 0, near: sBackNear, far: sFwdFar, m: [25.6, 50.0], f: [39.0, 70.0], a: -72 },
+  atk1: { bob: -2, lean: 0, hem: 0, near: sPassNear, far: sPassFar, m: [32.0, 33.0], f: [38.0, 72.0], a: 10 },
+  atk2: { bob: 2, lean: 1.2, hem: 1.2, near: sFwdNear, far: sBackFar, m: [45.0, 66.0], f: [26.4, 74.0], a: 106 },
+  atk3: { bob: 0, lean: 0.4, hem: 0, near: { knee: [38.4, 103.5], ankle: [42.0, 121.2], toe: [45.8, 124.0] }, far: { knee: [27.8, 104.5], ankle: [24.0, 121.5], toe: [26.0, 124.6] }, m: [43.4, 80.0], f: [27.8, 80.0], a: 58 },
+  cast: { bob: -2, lean: 0, hem: 0, near: { knee: [33.6, 103], ankle: [33.6, 121.5], toe: [37.8, 125.0] }, far: { knee: [30.6, 103], ankle: [30.0, 121.5], toe: [33.4, 124.9] }, m: [45.0, 36.0], f: [26.8, 76.0], a: 4 },
 };
 
 export const POSES = { down, side, up };
