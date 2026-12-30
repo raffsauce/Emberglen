@@ -10,7 +10,7 @@ You arrive as a new adventurer with a starter weapon and a name to make. Talk to
 
 ## Play now
 
-- **Phone:** download the APK from the [v0.1.0 release](https://github.com/raffsauce/emberglen-0.1/releases/tag/v0.1.0), open it on the phone, and allow install from this source when Android asks. Android 7 or newer is needed.
+- **Phone:** download the APK from the [v0.1.0 release](https://github.com/raffsauce/Emberglen/releases/tag/v0.1.0), open it on the phone, and allow install from this source when Android asks. Android 7 or newer is needed.
 - **Browser, on your own computer:**
 
   ```bash
