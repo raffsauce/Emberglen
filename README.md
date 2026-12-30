@@ -18,14 +18,14 @@ You arrive as a new adventurer with a starter weapon and a name to make. Talk to
   npm start
   ```
 
-  Then open <http://localhost:3000>. Friends on the same network can join at `http://<your-computer-ip>:3000`.
+  This needs Node.js 22.5 or newer. Then open <http://localhost:3000>. Friends on the same network can join at `http://<your-computer-ip>:3000`.
 
 ## How to play
 
 1. Make an account (username and password), then make one hero: class (Warrior, Mage, Thief or Priest), gender, hair style, hair color and name.
 2. Move with the round stick at the bottom left. On a keyboard, use WASD or the arrow keys.
 3. Fight with the red **Attack** button, or Space / J. Hold it to keep swinging. Press 1, 2 or 3 for your skills; the second and third skill unlock at level 5 and level 10.
-4. Talk to people with the round button, or E. A yellow **!** over a head means a new quest. A green **?** means a quest is ready to hand in.
+4. Talk to people with the orange **Talk** button (it shows the name of a nearby person), or press E. A yellow **!** over a head means a new quest. A green **?** means a quest is ready to hand in.
 5. Use the **Health** and **Mana** buttons when you are low. Restock potions and gear from the shopkeepers in town.
 6. Follow the brick road east through the gate to the Glowmoss Wilds. Slimes, imps and moss wolves give loot and levels. The portal in the wilds leads down to the Hollow Deep and the Hollow King.
 7. Play together: open **Party** to invite other players (up to 8), open **Chat** to talk, and tap another player to see their hero and trade with them.

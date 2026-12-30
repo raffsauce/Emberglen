@@ -128,14 +128,19 @@ function bobCell(base, hip) {
 }
 
 // Front or back view (down/up): one leg lifts and tucks in while the other stays planted.
-function frontStepCell(base, hip, legX0, legX1, stepLeft, lift, tuck) {
+// Everything from the hip row down is leg pixels (the hip row is chosen per sheet, see FRONT_HIP).
+// A lifted leg is drawn under the body: pixels that would rise above the hip row are dropped.
+function frontStepCell(base, hip, stepLeft, lift, tuck) {
   const out = cloneImg(base);
   for (let y = hip; y < FH; y++) for (let x = 0; x < FW; x++) clearPx(out, x, y);
   const drawLeg = (left, dx, dy) => {
-    for (let y = hip; y < FH; y++) for (let x = legX0; x <= legX1; x++) {
+    for (let y = hip; y < FH; y++) for (let x = 0; x < FW; x++) {
       if ((x < 16) !== left) continue;
       const c = colAt(base, x, y);
-      if (c) putPx(out, x + dx, y + dy, c);
+      if (!c) continue;
+      const ty = y + dy;
+      if (ty < hip) continue;
+      putPx(out, x + dx, ty, c);
     }
   };
   if (stepLeft) {
@@ -150,26 +155,19 @@ function frontStepCell(base, hip, legX0, legX1, stepLeft, lift, tuck) {
 
 // Side view with trousers: two legs, one copied and shaded darker as the far leg.
 // Each leg is sheared around the hip so the foot swings forward or back.
+// Side view with trousers: the leg block (rows hip..64) is drawn twice, sheared around the hip.
+// One leg reaches forward, the other reaches back. The far leg is tinted darker
+// so the two legs stay readable where they overlap.
 function sideLegsCell(base, hip, shearFar, shearNear, farMul) {
   const out = cloneImg(base);
   for (let y = hip; y < FH; y++) for (let x = 0; x < FW; x++) clearPx(out, x, y);
-  // One leg reaches forward, the other reaches back. The far leg is tinted darker
-  // so the two legs stay readable where they overlap.
   const span = FH - 1 - hip;
-  const legBlock = (x, y) => {
-    if (y < hip) return null;
-    if (x >= 5 && x <= 28) return colAt(base, x, y);
-    return null;
-  };
   const leg = (amp, mul) => {
     for (let y = hip; y < FH; y++) {
       const dx = Math.round(amp * (y - hip) / span);
-      for (let x = 5; x <= 28; x++) {
-        const c = legBlock(x, y);
-        if (!c) continue;
-        // Clip a pixel that would leave the 32px frame after the shift.
-        if (x + dx < 0 || x + dx >= FW) continue;
-        putPx(out, x + dx, y, c, mul);
+      for (let x = 0; x < FW; x++) {
+        const c = colAt(base, x, y);
+        if (c && x + dx >= 0 && x + dx < FW) putPx(out, x + dx, y, c, mul);
       }
     }
   };
@@ -185,9 +183,9 @@ function sideHemCell(base, hip, amp) {
   const span = FH - 1 - hip;
   for (let y = hip; y < FH; y++) {
     const dx = Math.round(amp * (y - hip) / span);
-    for (let x = 3; x <= 28; x++) {
+    for (let x = 0; x < FW; x++) {
       const c = colAt(base, x, y);
-      if (c) putPx(out, x + dx, y, c);
+      if (c && x + dx >= 0 && x + dx < FW) putPx(out, x + dx, y, c);
     }
   }
   return out;
@@ -215,40 +213,64 @@ function wholeUpCell(base) {
   return out;
 }
 
+// Where the leg block starts under the clothes, per sheet, for the front (down) and back (up) views.
+// armor_jerkin has a long coat and armor_fur a fur hem that reach lower than the usual waist.
+const FRONT_HIP = {
+  armor_jerkin: { down: 55, up: 55 },
+  armor_fur: { down: 54, up: 55 },
+};
+
+// Every step or sway frame must keep the body above the hip cut exactly as in the base sheet.
+function bodyUnchanged(frame, base, hip) {
+  for (let y = 0; y < hip; y++) for (let x = 0; x < FW; x++) {
+    const o = (y * FW + x) * 4;
+    if (frame.data[o + 3] !== base.data[o + 3]) return false;
+    if (frame.data[o + 3] > 0 && (frame.data[o] !== base.data[o] || frame.data[o + 1] !== base.data[o + 1] || frame.data[o + 2] !== base.data[o + 2])) return false;
+  }
+  return true;
+}
+
+const problems = [];
+
 function buildSheet(name, sheet) {
   const isHair = name.startsWith('hair_');
   const isRobe = name === 'armor_robe' || name.startsWith('body_mage_') || name.startsWith('body_priest_');
   const out = newImg(FW * FRAMES, FH * VIEWS);
-  const framesOf = [];
   for (let v = 0; v < VIEWS; v++) {
     const base = viewCell(sheet, v);
     let frames;
+    let cut = 0;
     if (isHair) {
       const up = wholeUpCell(base);
       frames = [base, base, up, base, up];
     } else if (v === 1) {
       if (isRobe) {
-        const hip = 58;
-        frames = [base, sideHemCell(base, hip, 3.0), bobCell(base, hip), sideHemCell(base, hip, -3.0), bobCell(base, hip)];
+        cut = 58;
+        frames = [base, sideHemCell(base, cut, 3.0), bobCell(base, cut), sideHemCell(base, cut, -3.0), bobCell(base, cut)];
       } else {
-        const hip = 53;
+        cut = 53;
         // The hand must stay above the hip cut in the side view.
         let hand = 0;
-        for (let y = hip; y <= hip + 4; y++) for (let x = 6; x <= 28; x++) {
+        for (let y = cut; y <= cut + 4; y++) for (let x = 0; x < FW; x++) {
           const c = colAt(base, x, y);
           if (c && c[0] > 170 && c[1] > 110 && c[1] < 200 && c[2] > 70 && c[2] < 170 && c[0] - c[2] > 45 && c[0] >= c[1]) hand++;
         }
-        if (hand > 0) console.log('  note: ' + name + ' side legs have ' + hand + ' skin pixels below the hip');
-        frames = [base, sideLegsCell(base, hip, -5.5, 5.5, 0.72), bobCell(base, hip), sideLegsCell(base, hip, 5.5, -5.5, 0.72), bobCell(base, hip)];
+        if (hand > 0) problems.push(name + ' side view has ' + hand + ' skin pixels below row ' + cut);
+        frames = [base, sideLegsCell(base, cut, -5.5, 5.5, 0.72), bobCell(base, cut), sideLegsCell(base, cut, 5.5, -5.5, 0.72), bobCell(base, cut)];
       }
     } else if (isRobe) {
-      const top = bootRow(base);
-      const lift = (FH - top) >= 5 ? 2 : 1;
+      cut = bootRow(base);
+      const lift = (FH - cut) >= 5 ? 2 : 1;
       const tuck = lift >= 2 ? 2 : 1;
-      frames = [base, frontStepCell(base, top, 4, 28, true, lift, tuck), bobCell(base, top), frontStepCell(base, top, 4, 28, false, lift, tuck), bobCell(base, top)];
+      frames = [base, frontStepCell(base, cut, true, lift, tuck), bobCell(base, cut), frontStepCell(base, cut, false, lift, tuck), bobCell(base, cut)];
     } else {
-      const hip = 50;
-      frames = [base, frontStepCell(base, hip, 4, 28, true, 3, 2), bobCell(base, hip), frontStepCell(base, hip, 4, 28, false, 3, 2), bobCell(base, hip)];
+      cut = v === 0 ? (FRONT_HIP[name]?.down ?? 50) : (FRONT_HIP[name]?.up ?? 50);
+      frames = [base, frontStepCell(base, cut, true, 3, 2), bobCell(base, cut), frontStepCell(base, cut, false, 3, 2), bobCell(base, cut)];
+    }
+    if (cut > 0) {
+      for (const f of [1, 3]) {
+        if (!bodyUnchanged(frames[f], base, cut)) problems.push(name + ' view ' + v + ' frame ' + f + ' changed body pixels above row ' + cut);
+      }
     }
     for (let f = 0; f < FRAMES; f++) {
       for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
@@ -257,7 +279,6 @@ function buildSheet(name, sheet) {
         out.data[d + 2] = frames[f].data[s + 2]; out.data[d + 3] = frames[f].data[s + 3];
       }
     }
-    framesOf.push(base);
   }
   return out;
 }
@@ -423,14 +444,21 @@ const HAND = { down: [26.5, 46.0], side: [24.5, 46.5], up: [4.5, 46.0] };
 const OFF = { down: [5.5, 46.0], up: [27.0, 46.0] };
 // Fraction of the weapon height, from the top, where the hand holds it.
 const GRIP = { sword: 0.79, staff: 0.75, crook: 0.75, daggers: 0.74 };
-// Degrees, 0 = weapon points up, positive turns clockwise. Three keys: windup, strike, recover.
+// Resting angle of the weapon in each view, degrees (0 = straight up, positive turns clockwise).
+const REST = {
+  sword: { down: 14, side: 20, up: -14 },
+  staff: { down: 7, side: 12, up: -7 },
+  crook: { down: 9, side: 18, up: -9 },
+  daggers: { down: 12, side: 26, up: -12 },
+};
+// Three keys per view: windup, strike, recover.
 const ATK = {
   sword: { down: [12, 200, 100], side: [-65, 115, 50], up: [-15, 195, 265] },
   staff: { down: [18, 180, 100], side: [-40, 100, 45], up: [-18, 175, 265] },
   crook: { down: [24, 190, 110], side: [-55, 125, 60], up: [-24, 185, 255] },
   daggers: { down: [10, 190, 95], side: [-75, 105, 35], up: [-12, 185, 270] },
 };
-const MANIFEST = { hand: HAND, off: OFF, grip: GRIP, attack: ATK };
+const MANIFEST = { hand: HAND, off: OFF, grip: GRIP, rest: REST, attack: ATK };
 
 // ---------------------------------------------------------------- main
 
@@ -454,3 +482,8 @@ for (const [k, img] of Object.entries(weapons)) {
 const json = JSON.stringify(MANIFEST, null, 1);
 writeFileSync(path.join(ROOT, 'godot', 'px_anim.gd'), '# Generated by tools/hero_art.mjs. Do not edit by hand.\nclass_name PxAnim\n\nconst DATA := ' + json + '\n');
 console.log('manifest written');
+if (problems.length > 0) {
+  for (const p of problems) console.error('ERROR: ' + p);
+  process.exit(1);
+}
+console.log('checks ok');

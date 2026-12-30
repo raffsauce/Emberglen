@@ -18,13 +18,6 @@ const PX_FW := 32
 const PX_FH := 65
 const PX_VIEW := {"down": 0, "side": 1, "up": 2}
 const PX_WALK_FPS := 8.0
-# Resting weapon angle in degrees for each view (0 = straight up, positive = clockwise).
-const REST_ANGLE := {
-	"sword": {"down": 14.0, "side": 20.0, "up": -14.0},
-	"staff": {"down": 7.0, "side": 12.0, "up": -7.0},
-	"crook": {"down": 9.0, "side": 18.0, "up": -9.0},
-	"daggers": {"down": 12.0, "side": 26.0, "up": -12.0},
-}
 const MONSTER_SCALE := {"slime": 1.0, "imp": 1.1, "wolf": 1.25, "bat": 1.1, "warden": 1.0, "hollow_king": 1.15}
 const SIGN_Y := {"Hall": 66.0, "Herbs": 55.0, "Forge": 55.0, "Storage": 53.0, "Inn": 55.0}
 # Which class body each NPC uses (the NPC look comes from data.json).
@@ -605,7 +598,7 @@ static func _weapon_kind_for(cls_id: String) -> String:
 
 # Pixel hero sheets: res://assets/px/heroes/*.png, 3 frames of 32x65 (down, side, up), foot at (16, 64).
 # Bodies are full sprites, hair sheets are silver (tinted with the hair color), armor sheets replace the body.
-static func _px_for(def: Dictionary, walking: bool) -> Dictionary:
+static func _px_for(def: Dictionary) -> Dictionary:
 	var cls_id: String = str(def.get("cls", def.get("id", "warrior")))
 	var look: Dictionary = GameData.clean_look(def.get("look", {}), cls_id)
 	var equip: Dictionary = {}
@@ -661,7 +654,7 @@ static func _draw_weapon(n: CanvasItem, wtex: Texture2D, wkind: String, wx: floa
 	var tier_k: float = 1.0 + float(mini(wtier - 1, 4)) * 0.04
 	var dw2: float = roundf(float(wtex.get_width()) * PX * sc * tier_k)
 	var dh2: float = roundf(float(wtex.get_height()) * PX * sc * tier_k)
-	var grip: float = float(PxAnim.DATA["grip"].get(wkind, 0.75))
+	var grip: float = float(PxAnim.DATA["grip"][wkind])
 	var rot: float = ang if face >= 0.0 else -ang
 	# Rare and epic weapons glow in their own colour behind the pixels.
 	if wtier >= 4:
@@ -699,7 +692,7 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	var draw_y: float = roundf(y + lift_anim + lunge.y)
 	var draw_x: float = roundf(x + lunge.x)
 	_oval(n, x, y + 1.0, 13.0 * sc * maxf(0.5, sx), 5.0 * sc, Color(0, 0, 0, 0.26 * a))
-	var p: Dictionary = _px_for(def, false)
+	var p: Dictionary = _px_for(def)
 	if p.is_empty():
 		return
 	var view: int = int(PX_VIEW.get(mode, 0))
@@ -734,7 +727,8 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	var wcol: Color = GameData.col(str(weapon_item.get("color", "#dfe6ee")))
 	var ring_id: String = str(equip.get("ring", "")) if equip.get("ring", null) != null else ""
 	var ring_col: Color = GameData.col(str(GameData.ITEMS.get(ring_id, {}).get("color", "#ffe08a")))
-	var rest: float = float(REST_ANGLE.get(wkind, REST_ANGLE["sword"]).get(mode, 12.0))
+	var rest_tbl: Dictionary = PxAnim.DATA["rest"]
+	var rest: float = float(rest_tbl.get(wkind, rest_tbl["sword"]).get(mode, 0.0))
 	var raise: float = 0.0
 	var wang: float = deg_to_rad(rest)
 	var off_wang: float = deg_to_rad(-rest)
@@ -754,7 +748,7 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 		raise = 5.0 * up_k
 		wang = deg_to_rad(lerpf(rest, -4.0 if mode != "up" else 4.0, up_k))
 		off_wang = -wang
-	var hand: Array = PxAnim.DATA["hand"].get(mode, [26.5, 46.0])
+	var hand: Array = PxAnim.DATA["hand"][mode]
 	var wx: float = roundf(draw_x + face * (float(hand[0]) - 16.0) * k * sx)
 	var wy: float = roundf(draw_y + (float(hand[1]) - 64.0 - raise) * k)
 	var wtex: Texture2D = _tex("heroes/weapon_" + wkind)
@@ -764,7 +758,7 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 			var off: Array = PxAnim.DATA["off"][mode]
 			var ox2: float = roundf(draw_x + face * (float(off[0]) - 16.0) * k * sx)
 			var oy2: float = roundf(draw_y + (float(off[1]) - 64.0 - raise * 0.6) * k)
-			_draw_weapon(n, wtex, "daggers", ox2, oy2, face, off_wang, wtier, wcol, a * 0.96, sc)
+			_draw_weapon(n, wtex, wkind, ox2, oy2, face, off_wang, wtier, wcol, a * 0.96, sc)
 		_draw_weapon(n, wtex, wkind, wx, wy, face, wang, wtier, wcol, a, sc)
 		if ring_id != "":
 			var gs: float = PX * sc

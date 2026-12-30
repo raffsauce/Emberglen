@@ -32,6 +32,28 @@ const DATA := {
   "crook": 0.75,
   "daggers": 0.74
  },
+ "rest": {
+  "sword": {
+   "down": 14,
+   "side": 20,
+   "up": -14
+  },
+  "staff": {
+   "down": 7,
+   "side": 12,
+   "up": -7
+  },
+  "crook": {
+   "down": 9,
+   "side": 18,
+   "up": -9
+  },
+  "daggers": {
+   "down": 12,
+   "side": 26,
+   "up": -12
+  }
+ },
  "attack": {
   "sword": {
    "down": [
