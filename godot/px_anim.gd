@@ -2,6 +2,14 @@
 class_name PxAnim
 
 const DATA := {
+ "size": [
+  64,
+  128
+ ],
+ "foot": [
+  32,
+  127
+ ],
  "frames": {
   "idle": 0,
   "walk": 1,

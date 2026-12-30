@@ -26,8 +26,6 @@ function line(cv, pts, r0, r1, paint, ink, inkW = 0) {
   }
 }
 const curve = (pts, seg = 8) => smooth(pts, false, seg);
-// Horizontal cylinder shading across a blade or bar.
-const across = (t, cx, half, k = 1.05) => (x) => { const c = tone(t, ((cx - x) / half) * k); return [c[0], c[1], c[2], 1]; };
 
 // Straight sword: tapered blade with a fuller and a blue gem, curved gold guard, wrapped grip.
 export function makeSword() {
@@ -64,7 +62,7 @@ export function makeStaff() {
   line(cv, [[[X - 9.4, 12.2], [X - 8.4, 6.8]]], 1.2, 0.7, cyl(GOLD, 0.6), INK, 0.6);
   line(cv, [[[X + 9.4, 12.2], [X + 8.4, 6.8]]], 1.2, 0.7, cyl(GOLD, 0.6), INK, 0.6);
   ell(cv, X, 12.0, 7.3, 7.3, flat(INK));
-  ell(cv, X, 12.0, 64 / 10, 64 / 10, (x, y) => { const c = tone(CYAN, (((X - x) * 0.45 + (12.0 - y)) / 6.4) * 0.95); return [c[0], c[1], c[2], 1]; });
+  ell(cv, X, 12.0, 6.4, 6.4, (x, y) => { const c = tone(CYAN, (((X - x) * 0.45 + (12.0 - y)) / 6.4) * 0.95); return [c[0], c[1], c[2], 1]; });
   ell(cv, X - 2.4, 9.2, 2.3, 1.7, flat(WHITE, 0.85), { rot: -0.5 });
   ell(cv, X + 2.2, 15.4, 1.2, 0.9, flat(WHITE, 0.45));
   const t = trim(finish(cv));

@@ -8,47 +8,8 @@ export const FW = 64, FH = 128, SS = 3;
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-// ------------------------------------------------------------------ PNG
+// ------------------------------------------------------------------ sheets
 export function newSheet(w, h) { return { w, h, data: new Uint8ClampedArray(w * h * 4) }; }
-
-export function decodePNG(b) {
-  let p = 8, w = 0, h = 0, ct = 6;
-  const idat = [];
-  while (p < b.length) {
-    const len = b.readUInt32BE(p);
-    const type = b.toString('ascii', p + 4, p + 8);
-    const d = b.subarray(p + 8, p + 8 + len);
-    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; }
-    else if (type === 'IDAT') idat.push(d);
-    p += 12 + len;
-  }
-  const bpp = ct === 2 ? 3 : ct === 6 ? 4 : ct === 0 ? 1 : 4;
-  const raw = zlib.inflateSync(Buffer.concat(idat));
-  const stride = w * bpp;
-  const px = Buffer.alloc(stride * h);
-  let prev = Buffer.alloc(stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)];
-    const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    const cur = Buffer.alloc(stride);
-    for (let x = 0; x < stride; x++) {
-      const a = x >= bpp ? cur[x - bpp] : 0, up = prev[x], c = x >= bpp ? prev[x - bpp] : 0;
-      let v = line[x];
-      if (f === 1) v += a; else if (f === 2) v += up; else if (f === 3) v += (a + up) >> 1;
-      else if (f === 4) { const pa = Math.abs(up - c), pb = Math.abs(a - c), pc = Math.abs(a + up - 2 * c); v += (pa <= pb && pa <= pc) ? a : (pb <= pc ? up : c); }
-      cur[x] = v & 255;
-    }
-    cur.copy(px, y * stride);
-    prev = cur;
-  }
-  const data = new Uint8ClampedArray(w * h * 4);
-  for (let i = 0; i < w * h; i++) {
-    if (bpp === 4) { data[i * 4] = px[i * 4]; data[i * 4 + 1] = px[i * 4 + 1]; data[i * 4 + 2] = px[i * 4 + 2]; data[i * 4 + 3] = px[i * 4 + 3]; }
-    else if (bpp === 3) { data[i * 4] = px[i * 3]; data[i * 4 + 1] = px[i * 3 + 1]; data[i * 4 + 2] = px[i * 3 + 2]; data[i * 4 + 3] = 255; }
-    else { data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = px[i]; data[i * 4 + 3] = 255; }
-  }
-  return { w, h, data };
-}
 
 let crcT = null;
 export function encodePNG(img) {
@@ -162,11 +123,6 @@ export function ell(cv, cx, cy, rx, ry, paint, o = {}) {
     blend(cv, ix, iy, paint(x, y, { u, v, x, y }));
   }
 }
-export function ellInk(cv, cx, cy, rx, ry, ink, w, paint, o = {}) {
-  if (w > 0) ell(cv, cx, cy, rx + w, ry + w, flat(ink), o);
-  ell(cv, cx, cy, rx, ry, paint, o);
-}
-
 // Tapered capsule from (x0,y0) radius r0 to (x1,y1) radius r1.
 export function cap(cv, x0, y0, x1, y1, r0, r1, paint) {
   const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy;
@@ -231,35 +187,6 @@ export function poly(cv, pts, paint, o = {}) {
     for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; cap(cv, a[0], a[1], b[0], b[1], o.inkW, o.inkW, flat(o.ink)); }
   }
   polyRaw(cv, pts, paint);
-}
-
-// Soft coloured glow / shadow drawn as an ellipse that only darkens or tints.
-export function tint(cv, cx, cy, rx, ry, c, a) {
-  const [ix0, iy0, ix1, iy1] = bbox(cv, cx - rx, cy - ry, cx + rx, cy + ry);
-  for (let iy = iy0; iy <= iy1; iy++) for (let ix = ix0; ix <= ix1; ix++) {
-    const x = (ix + 0.5) / SS, y = (iy + 0.5) / SS;
-    const u = (x - cx) / rx, v = (y - cy) / ry, d = Math.sqrt(u * u + v * v);
-    if (d >= 1) continue;
-    const o = (iy * cv.W + ix) * 4, aa = a * (1 - d) * (1 - d);
-    if (cv.buf[o + 3] <= 0.01) continue;
-    cv.buf[o] = cv.buf[o] * (1 - aa) + c[0] * aa * cv.buf[o + 3];
-    cv.buf[o + 1] = cv.buf[o + 1] * (1 - aa) + c[1] * aa * cv.buf[o + 3];
-    cv.buf[o + 2] = cv.buf[o + 2] * (1 - aa) + c[2] * aa * cv.buf[o + 3];
-  }
-}
-
-// Copy the opaque pixels of one sheet into a larger sheet.
-export function blit(dst, src, ox, oy) {
-  for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
-    const s = (y * src.w + x) * 4, a = src.data[s + 3];
-    if (a === 0) continue;
-    const tx = ox + x, ty = oy + y;
-    if (tx < 0 || ty < 0 || tx >= dst.w || ty >= dst.h) continue;
-    const d = (ty * dst.w + tx) * 4;
-    const sa = a / 255, da = dst.data[d + 3] / 255, oa = sa + da * (1 - sa);
-    for (let k = 0; k < 3; k++) dst.data[d + k] = (src.data[s + k] * sa + dst.data[d + k] * da * (1 - sa)) / (oa || 1);
-    dst.data[d + 3] = oa * 255;
-  }
 }
 
 // Trim a finished canvas to its painted pixels with a 1px margin.

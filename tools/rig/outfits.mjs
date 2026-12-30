@@ -8,7 +8,6 @@
 export const FRAMES = ['idle', 'walk0', 'walk1', 'walk2', 'walk3', 'atk0', 'atk1', 'atk2', 'atk3', 'cast'];
 export const NFRAMES = FRAMES.length;
 
-export const OUT = [46, 28, 40];
 export const SKIN = { light: [253, 224, 196], base: [240, 196, 160], dark: [198, 140, 110], deep: [152, 96, 80] };
 export const SKIN_INK = [112, 66, 58];
 export const EYE_COL = { warrior: [178, 106, 44], mage: [80, 110, 198], thief: [62, 138, 86], priest: [72, 138, 166], armor: [120, 104, 88] };
@@ -28,7 +27,7 @@ export const OUTFITS = {
     sleeves: T([230, 100, 78], [190, 60, 50], [124, 32, 38]), belt: T([156, 104, 64], [112, 70, 44], [64, 38, 28]),
     pants: T([128, 92, 68], [94, 64, 48], [58, 38, 30]), boots: T([178, 118, 74], [136, 86, 52], [78, 46, 34]),
     ink: [62, 28, 36], kind: 'tunic', hem: 87, cuffs: T([255, 228, 146], [226, 172, 72], [150, 98, 44]),
-    collar: 'v', padL: true,
+    collar: 'v',
   },
   mage: {
     cloth: T([124, 158, 250], [72, 106, 212], [42, 60, 140]), trim: T([255, 228, 146], [228, 176, 78], [150, 98, 44]),
@@ -42,7 +41,7 @@ export const OUTFITS = {
     sleeves: T([98, 96, 120], [62, 60, 82], [36, 34, 52]), cloth2: T([98, 96, 120], [62, 60, 82], [36, 34, 52]),
     belt: T([156, 104, 64], [110, 68, 42], [62, 38, 28]), scarf: T([246, 108, 94], [206, 72, 64], [132, 36, 42]),
     pants: T([126, 92, 68], [92, 64, 48], [56, 38, 30]), boots: T([172, 114, 72], [126, 80, 50], [72, 44, 32]),
-    ink: [30, 46, 40], kind: 'vest', vestTo: 80, collar: 'scarf', buttons: false,
+    ink: [30, 46, 40], kind: 'vest', vestTo: 77, collar: 'scarf', buttons: false,
   },
   priest: {
     cloth: T([255, 250, 236], [228, 218, 196], [168, 156, 138]), trim: T([255, 228, 146], [226, 172, 72], [150, 98, 44]),
@@ -56,7 +55,7 @@ export const OUTFITS = {
     cloth: T([214, 156, 100], [160, 106, 66], [92, 56, 38]), cloth2: T([246, 234, 214], [218, 200, 170], [158, 140, 116]),
     sleeves: T([246, 234, 214], [218, 200, 170], [158, 140, 116]), trim: T([236, 202, 136], [196, 154, 86], [120, 84, 44]),
     belt: T([150, 100, 62], [104, 64, 40], [58, 36, 26]), pants: T([126, 92, 68], [92, 64, 48], [56, 38, 30]),
-    boots: T([170, 114, 72], [126, 80, 50], [72, 44, 32]), ink: [58, 34, 30], kind: 'vest', vestTo: 80, collar: 'v', laces: true,
+    boots: T([170, 114, 72], [126, 80, 50], [72, 44, 32]), ink: [58, 34, 30], kind: 'vest', vestTo: 77, collar: 'v', laces: true,
   },
   armor_fur: {
     cloth: T([180, 144, 108], [126, 94, 68], [74, 52, 40]), cloth2: T([180, 144, 108], [126, 94, 68], [74, 52, 40]),
@@ -73,7 +72,7 @@ export const OUTFITS = {
   },
   armor_plate: {
     cloth: T([250, 252, 255], [190, 200, 218], [112, 126, 154]), trim: T([255, 228, 146], [228, 176, 78], [150, 98, 44]),
-    sleeves: T([236, 240, 250], [168, 180, 204], [96, 110, 140]), plate: true, pads: true,
+    sleeves: T([236, 240, 250], [168, 180, 204], [96, 110, 140]), plate: true,
     belt: T([140, 100, 66], [96, 64, 42], [56, 36, 28]), tabard: T([230, 96, 82], [182, 58, 52], [118, 32, 38]),
     pants: T([150, 150, 164], [108, 110, 128], [66, 68, 88]), boots: T([236, 242, 252], [164, 176, 200], [92, 106, 136]),
     ink: [46, 44, 62], kind: 'tunic', hem: 87, collar: 'plate', tassets: true,
@@ -82,7 +81,7 @@ export const OUTFITS = {
     cloth: T([140, 136, 222], [86, 82, 166], [46, 44, 102]), cloth2: T([84, 80, 128], [56, 52, 90], [32, 30, 56]),
     sleeves: T([140, 136, 222], [86, 82, 166], [46, 44, 102]), trim: T([234, 240, 250], [166, 178, 200], [96, 106, 134]),
     belt: T([120, 84, 60], [80, 54, 40], [46, 30, 26]), pants: T([104, 92, 128], [74, 64, 96], [44, 38, 62]),
-    boots: T([120, 106, 142], [84, 72, 106], [48, 40, 68]), ink: [30, 28, 62], kind: 'vest', vestTo: 79, collar: 'v', buttons: true,
+    boots: T([120, 106, 142], [84, 72, 106], [48, 40, 68]), ink: [30, 28, 62], kind: 'vest', vestTo: 76, collar: 'v', buttons: true,
   },
   armor_robe: {
     cloth: T([184, 150, 246], [112, 82, 186], [64, 44, 120]), cloth2: T([250, 236, 250], [228, 208, 232], [166, 146, 176]),
@@ -96,12 +95,12 @@ export const OUTFITS = {
 // ------------------------------------------------------------------ poses
 // Legs: { knee, ankle, toe }. Front views use L/R (screen left/right); side uses near/far.
 // m = weapon hand, o = off hand (side: f = far hand), a = weapon angle in degrees (0 = up, + = clockwise).
-export const HIPF = { L: [27.4, 82], R: [36.6, 82] };
-export const HIPS = { near: [32.8, 82], far: [30.2, 82] };
-export const SHOULDER_F = { L: [21.4, 49], R: [42.6, 49] };
-export const SHOULDER_S = { near: [35.2, 49], far: [29.6, 49] };
-export const HEAD = { x: 32, y: 26 }; // head centre in the front/back views
-export const HEAD_S = { x: 32.6, y: 26 }; // head centre in the side view
+export const HIPF = { L: [27.4, 78], R: [36.6, 78] };
+export const HIPS = { near: [32.8, 78], far: [30.2, 78] };
+export const SHOULDER_F = { L: [20.8, 46], R: [43.2, 46] };
+export const SHOULDER_S = { near: [35.2, 46], far: [29.6, 46] };
+export const HEAD = { x: 32, y: 23.5 }; // head centre in the front/back views
+export const HEAD_S = { x: 32.6, y: 23.5 }; // head centre in the side view
 
 const legF = (x, kx, ky, ax, ay, tx, ty) => ({ knee: [kx ?? x, ky ?? 103], ankle: [ax ?? x, ay ?? 121.5], toe: [tx ?? x + 0.5, ty ?? 125.3] });
 const iL = legF(27.4), iR = legF(36.6, 36.6, 103, 36.6, 121.5, 36.1, 125.3);

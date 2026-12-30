@@ -14,11 +14,10 @@ var st: Dictionary = {}
 var now_ms := 0
 
 const PX := 1.5
-const PX_FW := 64
-const PX_FH := 128
 const PX_HERO := 0.75
 const PX_VIEW := {"down": 0, "side": 1, "up": 2}
-const PX_WALK_FPS := 19.0
+const PX_WALK_FPS := 19.0 # walk frames per second at 150 world units per second
+const PX_WALK_SPEED := 150.0
 const PX_WALK_PHASE := Vector2(0.013, 0.007)
 const MONSTER_SCALE := {"slime": 1.0, "imp": 1.1, "wolf": 1.25, "bat": 1.1, "warden": 1.0, "hollow_king": 1.15}
 const SIGN_Y := {"Hall": 66.0, "Herbs": 55.0, "Forge": 55.0, "Storage": 53.0, "Inn": 55.0}
@@ -598,7 +597,8 @@ static func _weapon_kind_for(cls_id: String) -> String:
 		"priest": return "crook"
 	return "sword"
 
-# Pixel hero sheets: res://assets/px/heroes/*.png, 10 frames of 32x65 per view (down, side, up), foot at (16, 64).
+# Painted hero sheets: res://assets/px/heroes/*.png, 10 frames per view (down, side, up).
+# The frame size and foot anchor come from the manifest (PxAnim.DATA["size"] and ["foot"]).
 # Bodies are full sprites, hair sheets are grey (tinted with the hair color), armor sheets replace the body.
 static func _px_for(def: Dictionary) -> Dictionary:
 	var cls_id: String = str(def.get("cls", def.get("id", "warrior")))
@@ -624,9 +624,13 @@ static func _px_for(def: Dictionary) -> Dictionary:
 	var hair_col: Color = GameData.col(GameData.look_hex(str(look.get("color", "brown"))))
 	return {"body": body, "hair": hair, "hair_col": hair_col, "equip": equip, "cls": cls_id}
 
+# Walk frames per second for a hero moving at `speed` world units per second, so the feet do not slide.
+static func walk_fps(speed: float) -> float:
+	return PX_WALK_FPS * speed / PX_WALK_SPEED
+
 # Walk cycle phase for a hero at (x, y) at time t: the whole part picks the walk frame.
-static func walk_phase(t: float, x: float, y: float) -> float:
-	return t * PX_WALK_FPS + x * PX_WALK_PHASE.x + y * PX_WALK_PHASE.y
+static func walk_phase(t: float, x: float, y: float, speed: float = PX_WALK_SPEED) -> float:
+	return t * walk_fps(speed) + x * PX_WALK_PHASE.x + y * PX_WALK_PHASE.y
 
 static func _draw_weapon(n: CanvasItem, wtex: Texture2D, wkind: String, wx: float, wy: float, face: float, ang: float, wtier: int, wcol: Color, a: float, sc: float) -> void:
 	var tier_k: float = 1.0 + float(mini(wtier - 1, 4)) * 0.04
@@ -675,7 +679,7 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	var F: Dictionary = PxAnim.DATA["frames"]
 	var frame: int = int(F["idle"])
 	if walking:
-		frame = int(F["walk"]) + (int(floor(walk_phase(t, x, y))) % 4)
+		frame = int(F["walk"]) + (int(floor(walk_phase(t, x, y, float(def.get("speed", PX_WALK_SPEED))))) % 4)
 	elif anim_attack:
 		var step: int = 0
 		for thr in F["attack_steps"]:
@@ -685,11 +689,14 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	elif anim_cast:
 		frame = int(F["cast"])
 	var k: float = PX_HERO * sc
-	var dw: float = roundf(float(PX_FW) * k * sx)
-	var dh: float = roundf(float(PX_FH) * k)
-	var ox: float = -roundf(float(PX_FW) * 0.5 * k * sx)
-	var oy: float = -roundf(float(PX_FH - 1) * k)
-	var src := Rect2(float(frame * PX_FW), float(view * PX_FH), float(PX_FW), float(PX_FH))
+	var fw: float = float(PxAnim.DATA["size"][0])
+	var fh: float = float(PxAnim.DATA["size"][1])
+	var foot: Array = PxAnim.DATA["foot"]
+	var dw: float = roundf(fw * k * sx)
+	var dh: float = roundf(fh * k)
+	var ox: float = -roundf(float(foot[0]) * k * sx)
+	var oy: float = -roundf(float(foot[1]) * k)
+	var src := Rect2(float(frame) * fw, float(view) * fh, fw, fh)
 	# Crisp pixels: the frame is drawn in one piece at the feet, mirrored for a left-facing side view.
 	n.draw_set_transform(Vector2(draw_x, draw_y), 0.0, Vector2(face * sx, 1.0))
 	n.draw_texture_rect_region(p["body"], Rect2(ox, oy, dw, dh), src, Color(1, 1, 1, a))
@@ -713,15 +720,15 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 	var hand: Array = PxAnim.DATA["hand"][mode][frame]
 	var wang: float = deg_to_rad(float(PxAnim.DATA["angle"][mode][frame]))
 	var off_wang: float = -wang
-	var wx: float = roundf(draw_x + face * (float(hand[0]) - float(PX_FW) * 0.5) * k * sx)
-	var wy: float = roundf(draw_y + (float(hand[1]) - float(PX_FH - 1)) * k)
+	var wx: float = roundf(draw_x + face * (float(hand[0]) - float(foot[0])) * k * sx)
+	var wy: float = roundf(draw_y + (float(hand[1]) - float(foot[1])) * k)
 	var wtex: Texture2D = _tex("heroes/weapon_" + wkind)
 	if wtex != null:
 		# The thief carries a second dagger in the other hand in the front and back views.
 		if wkind == "daggers" and PxAnim.DATA["off"].has(mode):
 			var off: Array = PxAnim.DATA["off"][mode][frame]
-			var ox2: float = roundf(draw_x + face * (float(off[0]) - float(PX_FW) * 0.5) * k * sx)
-			var oy2: float = roundf(draw_y + (float(off[1]) - float(PX_FH - 1)) * k)
+			var ox2: float = roundf(draw_x + face * (float(off[0]) - float(foot[0])) * k * sx)
+			var oy2: float = roundf(draw_y + (float(off[1]) - float(foot[1])) * k)
 			_draw_weapon(n, wtex, wkind, ox2, oy2, face, off_wang, wtier, wcol, a * 0.96, sc)
 		_draw_weapon(n, wtex, wkind, wx, wy, face, wang, wtier, wcol, a, sc)
 		if ring_id != "":
