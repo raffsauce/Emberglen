@@ -14,7 +14,7 @@ var st: Dictionary = {}
 var now_ms := 0
 
 const PX := 1.5
-const PX_HERO := 0.75
+const PX_HERO := 1.5
 const PX_VIEW := {"down": 0, "side": 1, "up": 2}
 const PX_WALK_FPS := 19.0 # walk frames per second at 150 world units per second
 const PX_WALK_SPEED := 150.0
@@ -597,7 +597,7 @@ static func _weapon_kind_for(cls_id: String) -> String:
 		"priest": return "crook"
 	return "sword"
 
-# Painted hero sheets: res://assets/px/heroes/*.png, 10 frames per view (down, side, up).
+# Pixel-art hero sheets: res://assets/px/heroes/*.png, 10 frames per view (down, side, up), 32x64 px frames.
 # The frame size and foot anchor come from the manifest (PxAnim.DATA["size"] and ["foot"]).
 # Bodies are full sprites, hair sheets are grey (tinted with the hair color), armor sheets replace the body.
 static func _px_for(def: Dictionary) -> Dictionary:
@@ -732,9 +732,9 @@ static func draw_hero(n: CanvasItem, x: float, y: float, def: Dictionary, t: flo
 			_draw_weapon(n, wtex, wkind, ox2, oy2, face, off_wang, wtier, wcol, a * 0.96, sc)
 		_draw_weapon(n, wtex, wkind, wx, wy, face, wang, wtier, wcol, a, sc)
 		if ring_id != "":
-			var gs: float = 0.9 * sc
-			n.draw_rect(Rect2(wx + face * 1.5 * sc - gs, wy - 1.5 * sc - gs, gs * 2.0, gs * 2.0), Color(ring_col.r, ring_col.g, ring_col.b, a))
-			n.draw_rect(Rect2(wx + face * 1.5 * sc - gs, wy - 1.5 * sc - gs, gs, gs), Color(1, 1, 1, 0.85 * a))
+			var gs: float = 1.3 * sc
+			n.draw_rect(Rect2(wx + face * 2.0 * sc - gs, wy - 2.0 * sc - gs, gs * 2.0, gs * 2.0), Color(ring_col.r, ring_col.g, ring_col.b, a))
+			n.draw_rect(Rect2(wx + face * 2.0 * sc - gs, wy - 2.0 * sc - gs, gs, gs), Color(1, 1, 1, 0.85 * a))
 
 	if anim_kind == "cast" and ap < 1.0:
 		_oval(n, x, y - 4.0, 28.0 + 22.0 * ap, 13.0 + 10.0 * ap, Color(anim_col.r, anim_col.g, anim_col.b, 0.34 * (1.0 - ap)))

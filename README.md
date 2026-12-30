@@ -38,7 +38,7 @@ Top buttons: **Bag** (B), **Quests** (Q), **Party**, **Skills**, **Help** (H), *
 - `public/shared/data.json` holds all game data: classes, skills, items, monsters, NPCs, quests and maps.
 - `server/` is the Node.js game server (WebSocket + SQLite). `npm test` runs the server tests. Settings come from environment variables: `PORT`, `HOST`, `DATABASE_PATH` or `DATA_DIR`, and the optional `SAVE_BACKUP_*` set.
 - `godot/` is the client. `godot/build-web.sh` writes the browser build into `public/`. `godot/build-apk.sh <file.apk>` builds the Android app.
-- Hero frames (idle, walk, attack, cast) and weapons are drawn by `tools/hero_art.mjs` with the painted rig in `tools/rig/` (64x128 frames, soft-shaded shapes). It writes `godot/assets/px/heroes/` and `godot/px_anim.gd`. Run `node tools/hero_art.mjs` to rebuild them.
+- Hero frames (idle, walk, attack, cast) and weapons are drawn by `tools/hero_art.mjs` with the pixel-art rig in `tools/rig/` (32x64 frames on the world pixel grid, 3-tone shading, hand-placed pixel faces and hair, 1px dark outline). It writes `godot/assets/px/heroes/` and `godot/px_anim.gd`. Run `node tools/hero_art.mjs` to rebuild them.
 
 ```
 public/    browser build (index.*) and shared game data (shared/)
